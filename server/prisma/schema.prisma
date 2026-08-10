@@ -1,0 +1,168 @@
+// PulseHR — Prisma schema (PostgreSQL)
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================================================
+// Enums
+// ============================================================================
+
+enum Role {
+  ADMIN
+  HR
+  EMPLOYEE
+}
+
+enum LeaveStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum LeaveType {
+  CASUAL
+  SICK
+  EARNED
+}
+
+enum TicketCategory {
+  PAYROLL
+  IT_EQUIPMENT
+  HR_POLICY
+  GENERAL
+}
+
+enum TicketPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum TicketStatus {
+  OPEN
+  IN_PROGRESS
+  RESOLVED
+  CLOSED
+}
+
+// ============================================================================
+// Models
+// ============================================================================
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  role         Role     @default(EMPLOYEE)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  profile         Profile?
+  attendance      Attendance[]
+  leaveRequests   LeaveRequest[]
+  tickets         Ticket[]        @relation("TicketRequester")
+  assignedTickets Ticket[]        @relation("TicketAssignee")
+  ticketComments  TicketComment[]
+}
+
+model Profile {
+  id          String   @id @default(cuid())
+  userId      String   @unique
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  firstName   String
+  lastName    String
+  department  String
+  designation String
+  joiningDate DateTime @db.Date
+  phone       String?
+  region      String
+
+  @@index([department])
+  @@index([region])
+}
+
+model Attendance {
+  id              String    @id @default(cuid())
+  userId          String
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  date            DateTime  @db.Date
+  checkIn         DateTime?
+  checkOut        DateTime?
+  durationMinutes Int       @default(0)
+
+  @@unique([userId, date])
+  @@index([date])
+  @@index([userId])
+}
+
+model LeaveRequest {
+  id              String      @id @default(cuid())
+  userId          String
+  user            User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type            LeaveType
+  startDate       DateTime    @db.Date
+  endDate         DateTime    @db.Date
+  totalDays       Int
+  reason          String
+  status          LeaveStatus @default(PENDING)
+  rejectionReason String?
+  createdAt       DateTime    @default(now())
+
+  @@index([userId])
+  @@index([status])
+  @@index([createdAt])
+}
+
+model Holiday {
+  id        String   @id @default(cuid())
+  title     String
+  date      DateTime @db.Date
+  dayOfWeek String
+  region    String
+  isOptional Boolean  @default(false)
+
+  @@index([date])
+  @@index([region])
+}
+
+model Ticket {
+  id          String          @id @default(cuid())
+  userId      String
+  user        User            @relation("TicketRequester", fields: [userId], references: [id], onDelete: Cascade)
+  category    TicketCategory
+  priority    TicketPriority  @default(MEDIUM)
+  subject     String
+  description String
+  status      TicketStatus    @default(OPEN)
+  assignedTo  String?
+  assignee    User?           @relation("TicketAssignee", fields: [assignedTo], references: [id], onDelete: SetNull)
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  comments TicketComment[]
+
+  @@index([userId])
+  @@index([status])
+  @@index([category])
+  @@index([assignedTo])
+}
+
+model TicketComment {
+  id        String   @id @default(cuid())
+  ticketId  String
+  ticket    Ticket   @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  authorId  String
+  author    User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  comment   String
+  createdAt DateTime @default(now())
+
+  @@index([ticketId])
+  @@index([authorId])
+}
