@@ -2,6 +2,9 @@
   "name": "pulsehr-api",
   "version": "1.0.0",
   "private": true,
+  "engines": {
+    "node": "22.x"
+  },
   "description": "ZenSphere Enterprise Employee Portal - REST API (Express + Prisma + PostgreSQL)",
   "main": "dist/index.js",
   "scripts": {
