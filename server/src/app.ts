@@ -8,6 +8,10 @@ import routes from './routes';
 export function createApp() {
   const app = express();
 
+  // Trust the first upstream proxy (only relevant in production behind a
+  // reverse proxy). Correct IP reporting feeds rate limiting and logging.
+  app.set('trust proxy', env.nodeEnv === 'production' ? 1 : false);
+
   app.use(helmet());
 
   app.use(
@@ -18,6 +22,16 @@ export function createApp() {
   );
 
   app.use(express.json({ limit: '1mb' }));
+
+  // Minimal request logger — method, path, status, duration.
+  app.use((req, res, next) => {
+    const startedAt = process.hrtime.bigint();
+    res.on('finish', () => {
+      const ms = Number(process.hrtime.bigint() - startedAt) / 1e6;
+      console.log(`${new Date().toISOString()} ${req.method} ${req.originalUrl} -> ${res.statusCode} (${ms.toFixed(1)}ms)`);
+    });
+    next();
+  });
 
   app.get('/api/health', (_req, res) => {
     res.json({

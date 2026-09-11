@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { DashboardView } from '@/components/portal/dashboard/DashboardView';
 
 export const metadata: Metadata = {
-  title: 'Dashboard · PulseHR',
+  title: 'Dashboard · ZenSphere',
 };
 
 export default function DashboardPage() {

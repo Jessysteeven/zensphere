@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { Building2, CalendarDays, Clock3, MapPin, PartyPopper, Sparkles } from 'lucide-react';
+import { CalendarDays, Clock3, MapPin, PartyPopper, Sparkles } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import {
   dayOfWeek,
@@ -197,10 +197,6 @@ export function HolidaysView() {
         </CardContent>
       </Card>
 
-      <div className="mt-5 flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-500 shadow-sm">
-        <Building2 className="size-4 text-indigo-500" />
-        Restricted/Optional holidays count towards earned leave when availed — check the leave policy for details.
-      </div>
-    </div>
+</div>
   );
 }

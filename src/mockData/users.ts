@@ -108,7 +108,7 @@ export const USERS: Employee[] = [
     id: 'EMP0106',
     firstName: 'David',
     lastName: 'Kim',
-    email: 'david.kim@company.com',
+    email: 'david@company.com',
     role: 'employee',
     designation: 'Backend Engineer',
     department: 'Engineering',

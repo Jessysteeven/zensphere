@@ -1,13 +1,13 @@
 import { useEffect } from 'react';
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
-import type { Employee, Role } from '@/lib/portal';
+import type { Employee } from '@/lib/portal';
 import { pickAvatarColor, dstr } from '@/lib/portal';
 import { fetchWithAuth } from '@/lib/api';
 import { USERS } from '@/mockData/users';
 
 /** User payload returned by the backend (POST /auth/login). */
-interface BackendProfile {
+export interface BackendProfile {
   firstName: string;
   lastName: string;
   department: string;
@@ -17,7 +17,7 @@ interface BackendProfile {
   region?: string | null;
 }
 
-interface BackendUser {
+export interface BackendUser {
   id: string;
   email: string;
   role: 'ADMIN' | 'HR' | 'EMPLOYEE';
@@ -25,7 +25,7 @@ interface BackendUser {
 }
 
 /** Maps a backend user onto the portal's Employee shape. */
-function toEmployee(user: BackendUser): Employee {
+export function toEmployee(user: BackendUser): Employee {
   const p = user.profile;
   return {
     id: user.id,
@@ -43,16 +43,6 @@ function toEmployee(user: BackendUser): Employee {
   };
 }
 
-export interface AddEmployeeInput {
-  firstName: string;
-  lastName: string;
-  email: string;
-  role: Role;
-  department: string;
-  designation: string;
-  phone?: string;
-}
-
 interface AuthStore {
   users: Employee[];
   currentUser: Employee | null;
@@ -63,15 +53,7 @@ interface AuthStore {
   login: (email: string, password: string) => Promise<{ ok: boolean; error?: string }>;
   loginAs: (email: string) => void;
   logout: () => void;
-  addEmployee: (input: AddEmployeeInput) => Employee;
-}
-
-function nextEmployeeId(users: Employee[]): string {
-  const max = users.reduce((acc, u) => {
-    const n = parseInt(u.employeeId.replace('EMP', ''), 10);
-    return Number.isNaN(n) ? acc : Math.max(acc, n);
-  }, 100);
-  return `EMP${String(max + 1).padStart(4, '0')}`;
+  addUser: (employee: Employee) => void;
 }
 
 export const useAuthStore = create<AuthStore>()(
@@ -123,24 +105,13 @@ export const useAuthStore = create<AuthStore>()(
         set({ currentUser: null, token: null });
       },
 
-      addEmployee: (input) => {
-        const id = nextEmployeeId(get().users);
-        const employee: Employee = {
-          id,
-          firstName: input.firstName.trim(),
-          lastName: input.lastName.trim(),
-          email: input.email.trim(),
-          role: input.role,
-          designation: input.designation,
-          department: input.department,
-          employeeId: id,
-          location: 'Hyderabad - India',
-          joinedOn: dstr(new Date()),
-          phone: input.phone?.trim() || '—',
-          avatarColor: pickAvatarColor(input.email.trim()),
-        };
-        set((state) => ({ users: [...state.users, employee] }));
-        return employee;
+      addUser: (employee) => {
+        set((state) => {
+          if (state.users.some((u) => u.email.toLowerCase() === employee.email.toLowerCase())) {
+            return { users: state.users.map((u) => (u.email.toLowerCase() === employee.email.toLowerCase() ? employee : u)) };
+          }
+          return { users: [...state.users, employee] };
+        });
       },
     }),
     {

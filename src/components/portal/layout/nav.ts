@@ -3,6 +3,7 @@ import {
   CalendarDays,
   LayoutDashboard,
   LifeBuoy,
+  MessageSquare,
   Palmtree,
   Settings,
   Users,
@@ -14,7 +15,7 @@ export interface NavItem {
   href: string;
   icon: LucideIcon;
   hrOnly?: boolean;
-  badgeKey?: 'pendingApprovals' | 'openTickets';
+  badgeKey?: 'pendingApprovals' | 'openTickets' | 'unreadMessages';
 }
 
 export interface NavGroup {
@@ -30,6 +31,7 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     title: 'Workplace',
     items: [
+      { label: 'Messages', href: '/chat', icon: MessageSquare, badgeKey: 'unreadMessages' },
       { label: 'Attendance Tracker', href: '/attendance', icon: CalendarClock },
       { label: 'Leave Management', href: '/leaves', icon: Palmtree, badgeKey: 'pendingApprovals' },
       { label: 'Holiday Calendar', href: '/holidays', icon: CalendarDays },

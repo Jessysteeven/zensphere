@@ -1,4 +1,4 @@
-/* PulseHR — database seed
+/* ZenSphere — database seed
  * Creates demo users (employee / hr / admin), profiles, holidays,
  * a few attendance logs and sample tickets/leaves for the employee.
  *
@@ -32,7 +32,7 @@ function dateOnly(date: Date): Date {
 }
 
 async function seed() {
-  console.log('Seeding PulseHR database…');
+  console.log('Seeding ZenSphere database…');
 
   const passwordHash = await bcrypt.hash('pulsehr-demo', 10);
 
@@ -77,6 +77,20 @@ async function seed() {
         designation: 'System Administrator',
         joiningDate: dateOnly(new Date(2018, 5, 1)),
         phone: '+91 80000 00002',
+        region: 'Hyderabad - India',
+      },
+    },
+    {
+      email: 'david@company.com',
+      password: 'david123',
+      role: Role.EMPLOYEE,
+      profile: {
+        firstName: 'David',
+        lastName: 'Kim',
+        department: 'Engineering',
+        designation: 'Software Engineer',
+        joiningDate: dateOnly(new Date(2022, 6, 20)),
+        phone: '+91 70000 00003',
         region: 'Hyderabad - India',
       },
     },

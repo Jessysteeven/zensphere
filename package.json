@@ -1,5 +1,5 @@
 {
-  "name": "pulsehr-portal",
+  "name": "zensphere-portal",
   "version": "1.0.0",
   "private": true,
   "scripts": {
@@ -7,7 +7,10 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "npm --prefix server test",
+    "test:e2e": "node e2e/pulsehr-e2e.mjs",
+    "models:download": "node scripts/download-models.mjs"
   },
   "dependencies": {
     "@radix-ui/react-dialog": "^1.1.2",
@@ -15,6 +18,7 @@
     "@radix-ui/react-select": "^2.1.2",
     "@radix-ui/react-slot": "^1.1.0",
     "@radix-ui/react-tabs": "^1.1.1",
+    "@vladmandic/face-api": "^1.7.15",
     "class-variance-authority": "^0.7.0",
     "clsx": "^2.1.1",
     "framer-motion": "^11.11.17",

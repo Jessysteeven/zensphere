@@ -4,9 +4,7 @@ import { useMemo, useState } from 'react';
 import {
   ChevronLeft,
   ChevronRight,
-  Clock3,
   History,
-  ScanFace,
   Wrench,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -29,7 +27,6 @@ import { AttendancePageSkeleton } from '@/components/portal/skeletons';
 import { usePortalLoading } from '@/hooks/usePortalLoading';
 import { buildAttendanceForMonth, hoursWorked } from '@/mockData/attendance';
 import { RegularizationModal } from './RegularizationModal';
-import { FacialRecognitionModal } from './FacialRecognitionModal';
 
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
@@ -50,7 +47,6 @@ export function AttendanceView() {
   });
 
   const [regOpen, setRegOpen] = useState(false);
-  const [scanOpen, setScanOpen] = useState(false);
 
   const storeLogMap = useMemo(() => {
     const map = new Map<string, AttendanceDay>();
@@ -132,9 +128,6 @@ export function AttendanceView() {
         subtitle="Daily check-ins, work hours and regularization requests."
         actions={
           <>
-            <Button variant="outline" onClick={() => setScanOpen(true)}>
-              <ScanFace className="size-4" /> Face Scan
-            </Button>
             <Button onClick={() => setRegOpen(true)}>
               <Wrench className="size-4" /> Regularize
             </Button>
@@ -310,7 +303,6 @@ export function AttendanceView() {
       {/* Recent regularization requests (read-only summary) */}
       <div className="mt-5">
         <RegularizationModal open={regOpen} onOpenChange={setRegOpen} />
-        <FacialRecognitionModal open={scanOpen} onOpenChange={setScanOpen} />
       </div>
 
       <div className="mt-6 flex flex-col gap-2 rounded-xl border border-slate-200 bg-white p-4 text-sm shadow-sm sm:flex-row sm:items-center sm:justify-between">
@@ -320,9 +312,6 @@ export function AttendanceView() {
             Need help? Use <button className="font-medium text-indigo-600 hover:underline" onClick={() => setRegOpen(true)}>Regularize</button>{' '}
             to correct a missed punch, or check the helpdesk for issues.
           </span>
-        </div>
-        <div className="flex items-center gap-2 text-slate-400">
-          <Clock3 className="size-4" /> Attendance policy v4.2
         </div>
       </div>
     </div>

@@ -1,4 +1,4 @@
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:4000/api';
+import { API_BASE_URL } from './config';
 
 /** Error thrown for any failed API request (network error, 4xx/5xx, invalid envelope). */
 export class ApiError extends Error {
@@ -20,7 +20,7 @@ interface ApiEnvelope<T> {
 }
 
 /**
- * Universal fetch wrapper for the PulseHR backend.
+ * Universal fetch wrapper for the ZenSphere backend.
  * Injects the JWT from localStorage, parses the `{ success, data, error }`
  * envelope, and returns `data` — throwing an ApiError with a readable
  * message when the request fails.

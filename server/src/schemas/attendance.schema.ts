@@ -1,5 +1,12 @@
 import { z } from 'zod';
 
+export const facialVerifySchema = z.object({
+  faceDescriptor: z
+    .array(z.number())
+    .length(128, 'A 128-dimensional face descriptor is required.'),
+  action: z.enum(['CHECK_IN', 'CHECK_OUT'], { required_error: 'Action is required.' }),
+});
+
 export const myLogsQuerySchema = z.object({
   month: z
     .string()

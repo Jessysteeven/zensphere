@@ -11,12 +11,24 @@ import { dateOnly, startOfToday } from '../utils/dates';
 type UserWithProfile = Prisma.UserGetPayload<{ include: { profile: true } }>;
 
 function serializeUser(user: UserWithProfile) {
+  const profile = user.profile
+    ? {
+        id: user.profile.id,
+        firstName: user.profile.firstName,
+        lastName: user.profile.lastName,
+        department: user.profile.department,
+        designation: user.profile.designation,
+        joiningDate: user.profile.joiningDate,
+        phone: user.profile.phone,
+        region: user.profile.region,
+      }
+    : null;
   return {
     id: user.id,
     email: user.email,
     role: user.role,
     createdAt: user.createdAt,
-    profile: user.profile,
+    profile,
   };
 }
 

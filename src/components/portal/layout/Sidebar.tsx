@@ -10,6 +10,7 @@ import { PortalLogo } from '@/components/portal/common/PortalLogo';
 import { useAuthStore } from '@/store/portal/useAuthStore';
 import { useLeaveStore } from '@/store/portal/useLeaveStore';
 import { useHelpdeskStore } from '@/store/portal/useHelpdeskStore';
+import { useChatStore } from '@/store/portal/useChatStore';
 
 interface SidebarProps {
   collapsed: boolean;
@@ -30,9 +31,18 @@ export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onCloseMobile
   const pendingApprovals = useLeaveStore(
     (s) => s.requests.filter((r) => r.userId !== 'EMP0042' && r.status === 'Pending').length,
   );
+  const unreadMessages = useChatStore((s) =>
+    s.conversations.reduce((sum, c) => sum + c.unreadCount, 0),
+  );
 
-  const badgeFor = (key?: 'pendingApprovals' | 'openTickets') =>
-    key === 'openTickets' ? openTickets : key === 'pendingApprovals' && isHR ? pendingApprovals : 0;
+  const badgeFor = (key?: 'pendingApprovals' | 'openTickets' | 'unreadMessages') =>
+    key === 'openTickets'
+      ? openTickets
+      : key === 'unreadMessages'
+        ? unreadMessages
+        : key === 'pendingApprovals' && isHR
+          ? pendingApprovals
+          : 0;
 
   const nav = (
     <nav className="flex-1 space-y-6 overflow-y-auto px-3 py-4">

@@ -31,6 +31,7 @@ import {
 } from '@/lib/portal';
 import { GreetingBanner } from './GreetingBanner';
 import { CheckInWidget } from './CheckInWidget';
+import { QuickCallStrip } from './QuickCallStrip';
 import { ProgressBar } from '@/components/portal/common/ProgressBar';
 import { StatusBadge } from '@/components/portal/common/StatusBadge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -198,6 +199,8 @@ export function DashboardView() {
   return (
     <div className="space-y-5">
       <GreetingBanner user={user} />
+
+      <QuickCallStrip />
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
         <CheckInWidget />

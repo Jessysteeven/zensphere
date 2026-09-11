@@ -1,8 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
-import { Bell, Globe2, RefreshCw, ShieldCheck, UserRound } from 'lucide-react';
+import { Bell, Fingerprint, Globe2, Loader2 as Loader, RefreshCw, ShieldCheck, UserRound } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { formatMedium, fromDstr } from '@/lib/portal';
 import { PageHeader } from '@/components/portal/common/PageHeader';
@@ -22,6 +22,20 @@ import { useLeaveStore } from '@/store/portal/useLeaveStore';
 import { useHelpdeskStore } from '@/store/portal/useHelpdeskStore';
 import { SettingsPageSkeleton } from '@/components/portal/skeletons';
 import { usePortalLoading } from '@/hooks/usePortalLoading';
+import { fetchWithAuth } from '@/lib/api';
+import { FaceEnrollmentModal } from '@/components/portal/profile/FaceEnrollmentModal';
+
+type FaceStatus = 'loading' | 'enrolled' | 'none' | 'error';
+
+/** Reads the signed-in user's Face ID enrollment status from the API. */
+async function fetchFaceStatus(): Promise<FaceStatus> {
+  try {
+    const data = await fetchWithAuth<{ faceEnrolled: boolean }>('/profile/me');
+    return data.faceEnrolled ? 'enrolled' : 'none';
+  } catch {
+    return 'error';
+  }
+}
 
 function Toggle({
   checked,
@@ -57,6 +71,23 @@ export function SettingsView() {
   const [desktopNotif, setDesktopNotif] = useState(true);
   const [digestNotif, setDigestNotif] = useState(false);
   const [language, setLanguage] = useState('English (US)');
+  const [faceStatus, setFaceStatus] = useState<FaceStatus>('loading');
+  const [enrollOpen, setEnrollOpen] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    fetchFaceStatus().then((status) => {
+      if (active) setFaceStatus(status);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  function handleEnrollmentSuccess() {
+    fetchFaceStatus().then(setFaceStatus);
+    toast.success('Face ID is now active for attendance check-in.');
+  }
 
   const loading = usePortalLoading();
   if (loading) return <SettingsPageSkeleton />;
@@ -76,6 +107,7 @@ export function SettingsView() {
       <PageHeader title="Settings" subtitle="Profile, preferences and demo controls." />
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+        <div className="space-y-5">
         {/* Profile */}
         <Card className="border-slate-200 shadow-sm">
           <CardHeader className="pb-2">
@@ -113,6 +145,58 @@ export function SettingsView() {
             </dl>
           </CardContent>
         </Card>
+
+          {/* Face ID enrollment */}
+          <Card className="border-slate-200 shadow-sm">
+            <CardHeader className="pb-2">
+              <CardTitle className="flex items-center gap-2 text-sm font-semibold">
+                <Fingerprint className="size-4 text-indigo-500" /> Face ID
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              {faceStatus === 'loading' ? (
+                <div className="flex items-center gap-2 text-sm text-slate-400">
+                  <Loader className="size-4 animate-spin" /> Checking enrollment status…
+                </div>
+              ) : faceStatus === 'error' ? (
+                <p className="text-sm text-slate-500">Face ID status is unavailable right now.</p>
+              ) : (
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <span
+                    className={cn(
+                      'inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold',
+                      faceStatus === 'enrolled'
+                        ? 'bg-emerald-50 text-emerald-700'
+                        : 'bg-amber-50 text-amber-700',
+                    )}
+                  >
+                    <span
+                      className={cn(
+                        'h-2 w-2 rounded-full',
+                        faceStatus === 'enrolled' ? 'bg-emerald-500' : 'bg-amber-500',
+                      )}
+                    />
+                    {faceStatus === 'enrolled' ? 'Face ID Registered' : 'Face ID Not Configured'}
+                  </span>
+
+                  {faceStatus === 'enrolled' ? (
+                    <Button variant="outline" onClick={() => setEnrollOpen(true)}>
+                      <Fingerprint className="size-4" /> Re-enroll Face ID
+                    </Button>
+                  ) : (
+                    <Button onClick={() => setEnrollOpen(true)}>
+                      <Fingerprint className="size-4" /> Set Up Face ID
+                    </Button>
+                  )}
+                </div>
+              )}
+              <p className="mt-3 text-xs leading-relaxed text-slate-400">
+                Your face template is a 128-dimension mathematical vector — photos are never stored.
+                It is used to verify check-in and check-out on the dashboard.
+              </p>
+            </CardContent>
+          </Card>
+        </div>
 
         <div className="space-y-5">
           {/* Preferences */}
@@ -173,6 +257,12 @@ export function SettingsView() {
           </Card>
         </div>
       </div>
+
+      <FaceEnrollmentModal
+        isOpen={enrollOpen}
+        onClose={() => setEnrollOpen(false)}
+        onSuccess={handleEnrollmentSuccess}
+      />
     </div>
   );
 }

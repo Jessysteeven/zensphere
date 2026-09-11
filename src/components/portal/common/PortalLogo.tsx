@@ -15,8 +15,8 @@ export function PortalLogo({ className, compact = false, inverse = false }: Port
       </span>
       {!compact && (
         <span className={cn('text-base font-semibold tracking-tight', inverse ? 'text-white' : 'text-slate-900')}>
-          Pulse
-          <span className="font-light text-indigo-400">HR</span>
+          Zen
+          <span className="font-light text-indigo-400">Sphere</span>
         </span>
       )}
     </div>

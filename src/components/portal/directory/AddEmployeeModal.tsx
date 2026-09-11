@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { toast } from 'sonner';
-import { UserPlus } from 'lucide-react';
+import { Loader2, UserPlus } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -21,9 +21,15 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { DEPARTMENTS, DESIGNATIONS } from '@/lib/portal';
+import { DEPARTMENTS, DESIGNATIONS, PORTAL_LOCATIONS } from '@/lib/portal';
 import type { Role } from '@/lib/portal';
-import { useAuthStore } from '@/store/portal/useAuthStore';
+import { fetchWithAuth } from '@/lib/api';
+import {
+  useAuthStore,
+  useCurrentUser,
+  toEmployee,
+  type BackendUser,
+} from '@/store/portal/useAuthStore';
 
 interface AddEmployeeModalProps {
   open: boolean;
@@ -31,32 +37,47 @@ interface AddEmployeeModalProps {
 }
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const ROLE_TO_API: Record<Role, 'EMPLOYEE' | 'HR' | 'ADMIN'> = {
+  employee: 'EMPLOYEE',
+  hr: 'HR',
+  admin: 'ADMIN',
+};
 
 export function AddEmployeeModal({ open, onOpenChange }: AddEmployeeModalProps) {
-  const addEmployee = useAuthStore((s) => s.addEmployee);
-  const users = useAuthStore((s) => s.users);
+  const addUser = useAuthStore((s) => s.addUser);
+  const currentUser = useCurrentUser();
 
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [role, setRole] = useState<Role>('employee');
   const [department, setDepartment] = useState<string>('Engineering');
   const [designation, setDesignation] = useState<string>('Frontend Engineer');
   const [phone, setPhone] = useState('');
+  const [joiningDate, setJoiningDate] = useState('');
+  const [region, setRegion] = useState<string>(PORTAL_LOCATIONS[0]);
   const [error, setError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+
+  const isAdmin = currentUser?.role === 'admin';
 
   function reset() {
     setFirstName('');
     setLastName('');
     setEmail('');
+    setPassword('');
     setRole('employee');
     setDepartment('Engineering');
     setDesignation('Frontend Engineer');
     setPhone('');
+    setJoiningDate('');
+    setRegion(PORTAL_LOCATIONS[0]);
     setError(null);
   }
 
-  function handleSubmit() {
+  async function handleSubmit() {
+    if (submitting) return;
     if (!firstName.trim() || !lastName.trim()) {
       setError('First and last name are required.');
       return;
@@ -65,22 +86,44 @@ export function AddEmployeeModal({ open, onOpenChange }: AddEmployeeModalProps) 
       setError('Enter a valid email address.');
       return;
     }
-    if (users.some((u) => u.email.toLowerCase() === email.trim().toLowerCase())) {
-      setError('An employee with that email already exists.');
+    if (password.length < 8) {
+      setError('Password must be at least 8 characters.');
       return;
     }
-    const employee = addEmployee({
-      firstName,
-      lastName,
-      email,
-      role,
-      department,
-      designation,
-      phone,
-    });
-    toast.success(`${employee.firstName} ${employee.lastName} added to the directory (${employee.employeeId}).`);
-    reset();
-    onOpenChange(false);
+    if (role !== 'employee' && !isAdmin) {
+      setError('Only an admin can create HR/Admin accounts.');
+      return;
+    }
+
+    setSubmitting(true);
+    setError(null);
+    try {
+      const registered = await fetchWithAuth<BackendUser>('/auth/register', {
+        method: 'POST',
+        body: JSON.stringify({
+          email: email.trim(),
+          password,
+          firstName: firstName.trim(),
+          lastName: lastName.trim(),
+          department,
+          designation,
+          phone: phone.trim() || null,
+          joiningDate: joiningDate || undefined,
+          region,
+          role: ROLE_TO_API[role],
+        }),
+      });
+
+      const employee = toEmployee(registered);
+      addUser(employee);
+      toast.success(`${employee.firstName} ${employee.lastName} added — login with ${employee.email} / ${password}`);
+      reset();
+      onOpenChange(false);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to create the account.');
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   return (
@@ -96,7 +139,9 @@ export function AddEmployeeModal({ open, onOpenChange }: AddEmployeeModalProps) 
           <DialogTitle className="flex items-center gap-2">
             <UserPlus className="size-5 text-indigo-500" /> Add New Employee
           </DialogTitle>
-          <DialogDescription>Create an employee record in the directory.</DialogDescription>
+          <DialogDescription>
+            Creates a login account — the employee signs in with these credentials.
+          </DialogDescription>
         </DialogHeader>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -112,6 +157,17 @@ export function AddEmployeeModal({ open, onOpenChange }: AddEmployeeModalProps) 
             <Label htmlFor="emp-email" className="mb-1.5 block">Email</Label>
             <Input id="emp-email" type="email" placeholder="name@company.com" value={email} onChange={(e) => setEmail(e.target.value)} />
           </div>
+          <div className="sm:col-span-2">
+            <Label htmlFor="emp-password" className="mb-1.5 block">Password</Label>
+            <Input
+              id="emp-password"
+              type="text"
+              placeholder="Min 8 characters"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+            <p className="mt-1 text-[11px] text-slate-400">The employee uses this to sign in. Share it securely once.</p>
+          </div>
           <div>
             <Label className="mb-1.5 block">Role</Label>
             <Select value={role} onValueChange={(v) => setRole(v as Role)}>
@@ -120,7 +176,8 @@ export function AddEmployeeModal({ open, onOpenChange }: AddEmployeeModalProps) 
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="employee">Employee</SelectItem>
-                <SelectItem value="hr">HR / Admin</SelectItem>
+                {isAdmin && <SelectItem value="hr">HR</SelectItem>}
+                {isAdmin && <SelectItem value="admin">Admin</SelectItem>}
               </SelectContent>
             </Select>
           </div>
@@ -139,7 +196,7 @@ export function AddEmployeeModal({ open, onOpenChange }: AddEmployeeModalProps) 
               </SelectContent>
             </Select>
           </div>
-          <div className="sm:col-span-2">
+          <div>
             <Label className="mb-1.5 block">Designation</Label>
             <Select value={designation} onValueChange={setDesignation}>
               <SelectTrigger>
@@ -154,19 +211,41 @@ export function AddEmployeeModal({ open, onOpenChange }: AddEmployeeModalProps) 
               </SelectContent>
             </Select>
           </div>
+          <div>
+            <Label htmlFor="emp-joining" className="mb-1.5 block">Joining date (optional)</Label>
+            <Input id="emp-joining" type="date" value={joiningDate} onChange={(e) => setJoiningDate(e.target.value)} />
+          </div>
           <div className="sm:col-span-2">
             <Label htmlFor="emp-phone" className="mb-1.5 block">Phone (optional)</Label>
             <Input id="emp-phone" placeholder="+91 …" value={phone} onChange={(e) => setPhone(e.target.value)} />
+          </div>
+          <div className="sm:col-span-2">
+            <Label className="mb-1.5 block">Region</Label>
+            <Select value={region} onValueChange={setRegion}>
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {PORTAL_LOCATIONS.map((loc) => (
+                  <SelectItem key={loc} value={loc}>
+                    {loc}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
         </div>
 
         {error && <p className="text-sm text-rose-600">{error}</p>}
 
         <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)}>
+          <Button variant="outline" onClick={() => onOpenChange(false)} disabled={submitting}>
             Cancel
           </Button>
-          <Button onClick={handleSubmit}>Add Employee</Button>
+          <Button onClick={() => void handleSubmit()} disabled={submitting}>
+            {submitting && <Loader2 className="size-4 animate-spin" />}
+            {submitting ? 'Creating…' : 'Create Account'}
+          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

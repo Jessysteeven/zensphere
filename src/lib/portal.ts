@@ -1,5 +1,5 @@
 // ============================================================================
-// PulseHR — Enterprise Employee Portal
+// ZenSphere — Enterprise Employee Portal
 // Shared domain types + date/time helpers used across the mock portal.
 // ============================================================================
 

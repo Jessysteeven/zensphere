@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { LayoutGrid, List, Lock, Mail, Phone, Plus, Search, Users } from 'lucide-react';
+import { LayoutGrid, List, Lock, Mail, Phone, Plus, Search, Users, Video } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { PageHeader } from '@/components/portal/common/PageHeader';
 import { Avatar } from '@/components/portal/common/Avatar';
@@ -19,19 +19,63 @@ import { DEPARTMENTS, DESIGNATIONS } from '@/lib/portal';
 import { useAuthStore } from '@/store/portal/useAuthStore';
 import { DirectorySkeleton } from '@/components/portal/skeletons';
 import { usePortalLoading } from '@/hooks/usePortalLoading';
+import { useCall } from '@/components/portal/call/CallProvider';
+import { GroupCallModal } from '@/components/portal/call/GroupCallModal';
 import { AddEmployeeModal } from './AddEmployeeModal';
 
 type ViewMode = 'grid' | 'table';
 
+function CallButtons({
+  targetEmail,
+  online,
+}: {
+  targetEmail: string;
+  online: boolean;
+}) {
+  const { callUser } = useCall();
+
+  const make = (type: 'audio' | 'video') => () => {
+    if (!online) return;
+    void callUser(targetEmail, type);
+  };
+
+  return (
+    <div className="flex items-center gap-1.5">
+      <button
+        type="button"
+        onClick={make('audio')}
+        disabled={!online}
+        title={online ? 'Start audio call' : 'User is offline'}
+        className="rounded-lg p-2 text-slate-500 transition-colors hover:bg-indigo-50 hover:text-indigo-600 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-slate-400"
+        aria-label="Start audio call"
+      >
+        <Phone className="size-4" />
+      </button>
+      <button
+        type="button"
+        onClick={make('video')}
+        disabled={!online}
+        title={online ? 'Start video call' : 'User is offline'}
+        className="rounded-lg p-2 text-slate-500 transition-colors hover:bg-indigo-50 hover:text-indigo-600 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-slate-400"
+        aria-label="Start video call"
+      >
+        <Video className="size-4" />
+      </button>
+    </div>
+  );
+}
+
 export function DirectoryView() {
   const users = useAuthStore((s) => s.users);
   const currentUser = useAuthStore((s) => s.currentUser);
+  const { isOnline } = useCall();
 
   const [view, setView] = useState<ViewMode>('grid');
   const [search, setSearch] = useState('');
   const [department, setDepartment] = useState<string>('All');
   const [designation, setDesignation] = useState<string>('All');
   const [modalOpen, setModalOpen] = useState(false);
+  const [groupCallOpen, setGroupCallOpen] = useState(false);
 
   const isHR = currentUser?.role === 'hr' || currentUser?.role === 'admin';
 
@@ -82,9 +126,14 @@ export function DirectoryView() {
         title="Employee Directory"
         subtitle={`${users.length} employees · ${filtered.length} shown`}
         actions={
-          <Button onClick={() => setModalOpen(true)}>
-            <Plus className="size-4" /> Add New Employee
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button variant="outline" onClick={() => setGroupCallOpen(true)}>
+              <Users className="size-4" /> Start Group Call
+            </Button>
+            <Button onClick={() => setModalOpen(true)}>
+              <Plus className="size-4" /> Add New Employee
+            </Button>
+          </div>
         }
       />
 
@@ -191,6 +240,16 @@ export function DirectoryView() {
                       <Phone className="size-3.5 shrink-0 text-slate-400" /> {employee.phone}
                     </p>
                   </div>
+
+                  <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-3">
+                    <CallButtons
+                      targetEmail={employee.email}
+                      online={employee.email !== currentUser?.email && isOnline(employee.email)}
+                    />
+                    {employee.email !== currentUser?.email && !isOnline(employee.email) && (
+                      <span className="text-[11px] text-slate-400">Offline</span>
+                    )}
+                  </div>
                 </CardContent>
               </Card>
             );
@@ -210,6 +269,7 @@ export function DirectoryView() {
                     <th className="px-4 py-3 font-semibold">Designation</th>
                     <th className="px-4 py-3 font-semibold">Location</th>
                     <th className="px-4 py-3 font-semibold">Role</th>
+                    <th className="px-4 py-3 font-semibold">Call</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
@@ -229,6 +289,12 @@ export function DirectoryView() {
                         <td className="px-4 py-3 text-slate-700">{employee.designation}</td>
                         <td className="px-4 py-3 text-slate-500">{employee.location}</td>
                         <td className="px-4 py-3">{roleBadge(employee.role)}</td>
+                        <td className="px-4 py-3">
+                          <CallButtons
+                            targetEmail={employee.email}
+                            online={employee.email !== currentUser?.email && isOnline(employee.email)}
+                          />
+                        </td>
                       </tr>
                     );
                   })}
@@ -240,6 +306,7 @@ export function DirectoryView() {
       )}
 
       <AddEmployeeModal open={modalOpen} onOpenChange={setModalOpen} />
+      <GroupCallModal open={groupCallOpen} onOpenChange={setGroupCallOpen} />
     </div>
   );
 }

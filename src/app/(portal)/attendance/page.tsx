@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { AttendanceView } from '@/components/portal/attendance/AttendanceView';
 
 export const metadata: Metadata = {
-  title: 'Attendance · PulseHR',
+  title: 'Attendance · ZenSphere',
 };
 
 export default function AttendancePage() {

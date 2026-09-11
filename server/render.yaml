@@ -1,0 +1,35 @@
+# Render Blueprint — ZenSphere (Phase 1: PostgreSQL + API)
+# Deploy via Render dashboard: New -> Blueprint -> connect this repo.
+# Phase 2 adds the web service once the API hostname is known.
+
+databases:
+  - name: pulsehr-db
+    databaseName: pulsehr
+    user: pulsehr
+    plan: free
+    ipAllowList: []
+
+services:
+  # ---- Phase 1: API ----
+  - type: web
+    name: pulsehr-api
+    runtime: node
+    plan: free
+    rootDir: server
+    numInstances: 1
+    autoDeploy: true
+    buildCommand: npm ci && npm run build
+    startCommand: node dist/index.js
+    preDeployCommand: npm run db:deploy
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: JWT_SECRET
+        sync: false
+      - key: DATABASE_URL
+        fromDatabase:
+          name: pulsehr-db
+          property: connectionString
+      - key: CORS_ORIGIN
+        sync: false

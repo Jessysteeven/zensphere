@@ -1,0 +1,112 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      run_e2e:
+        description: 'Also run the browser end-to-end suite (needs Chrome + Postgres)'
+        type: boolean
+        default: false
+
+jobs:
+  web:
+    name: Web (lint, typecheck, build)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run build
+
+  api:
+    name: API (typecheck, build, unit tests)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+        # npm cache is scoped per package-lock, so install server deps separately.
+      - run: npm --prefix server install
+      - run: npm --prefix server run typecheck
+      - run: npm --prefix server run build
+      - run: npm --prefix server test
+
+  e2e:
+    name: E2E (browser)
+    # Full-stack browser suite. Runs on workflow_dispatch (manual) so it can't
+    # block normal PRs - run it before a release or on demand.
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.run_e2e }}
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: pulsehr
+          POSTGRES_PASSWORD: pulsehr123
+          POSTGRES_DB: pulsehr
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U pulsehr"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://pulsehr:pulsehr123@127.0.0.1:5432/pulsehr?schema=public
+      JWT_SECRET: ci-only-secret
+      NODE_ENV: production
+      PORT: 4000
+      CORS_ORIGIN: http://localhost:3200
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Install dependencies
+        run: |
+          npm ci
+          npm --prefix server ci
+      - name: Provision database
+        run: |
+          npm --prefix server run build
+          npx --prefix server prisma migrate deploy
+          npx --prefix server prisma db seed
+        env:
+          DATABASE_URL: ${{ env.DATABASE_URL }}
+      - name: Build & start API
+        run: |
+          node server/dist/index.js > api.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf http://127.0.0.1:4000/api/health && break || sleep 1; done
+      - name: Build & start web
+        run: |
+          npm run build
+          (npm start -- -p 3200 > web.log 2>&1 &)
+          for i in $(seq 1 60); do curl -sf http://127.0.0.1:3200/login > /dev/null && break || sleep 1; done
+      - name: Install Chrome
+        uses: browser-actions/setup-chrome@v2
+        with:
+          install-dependencies: true
+      - name: Run browser end-to-end suite
+        run: npm run test:e2e
+        env:
+          CHROME_PATH: google-chrome
+      - name: Upload logs (on failure)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-logs
+          path: |
+            api.log
+            web.log

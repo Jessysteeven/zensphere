@@ -1,6 +1,6 @@
-# PulseHR API
+# ZenSphere API
 
-REST backend for the PulseHR enterprise employee portal (frontend lives in `D:\zoho`). Built with Node.js, Express, Prisma ORM, and PostgreSQL.
+REST backend for the ZenSphere enterprise employee portal (frontend lives in `D:\zoho`). Built with Node.js, Express, Prisma ORM, and PostgreSQL.
 
 ## Requirements
 
@@ -44,12 +44,52 @@ npm start          # run compiled build
 
 Health check: `GET /api/health`
 
+## Real-time (signaling & chat)
+
+The API doubles as the WebSocket gateway. Attach to `ws://<host>:4000/ws/signal?token=<jwt>` (JWT from `POST /auth/login`) for presence, audio/video call signaling, and live chat message/typing fan-out. REST remains the source of truth for chat persistence:
+
+| Method | Endpoint | Access | Notes |
+| ------ | -------- | ------ | ----- |
+| GET    | `/chat/conversations` | auth | conversations with last message + unread counts |
+| GET    | `/chat/conversations/:id/messages` | auth | message history |
+| POST   | `/chat/conversations/:id/messages` | auth | send a message |
+| POST   | `/chat/conversations` | auth | create 1:1 or group conversation |
+
+## Production (Windows / LAN)
+
+Build and run both processes in production mode (server + web app), then point a browser at `http://<host>:3200`.
+
+```sh
+# API — compile & run (env: DATABASE_URL, JWT_SECRET, NODE_ENV=production, PORT=4000, CORS_ORIGIN)
+cd server
+npm run build
+$env:NODE_ENV="production"; node dist/index.js
+
+# Web — compile & run
+cd ..
+npm run build
+npm start -- -p 3200
+```
+
+- **Endpoints auto-derive from the page host** (see `src/lib/config.ts`): a device opening `http://<laptop-ip>:3200` automatically talks to `<laptop-ip>:4000`. Override with `NEXT_PUBLIC_API_BASE_URL` / `NEXT_PUBLIC_WS_URL` if you deploy the frontend and API on different hosts.
+- **Mic/camera require a secure context.** `localhost` is exempt; demoing calls from another device over plain `http://<ip>` will be blocked by the browser. Serve the app + API over HTTPS (reverse proxy with a real or self-signed cert) to demo calls on the LAN. A `NEXT_PUBLIC_API_PORT`/protocol upgrade is handled automatically behind HTTPS.
+- **Calls use STUN only** (Google's public STUN). On the same LAN this is fine. Across different networks you must add a TURN server to `NEXT_PUBLIC_*` ICE configuration.
+- The signaling layer is in-memory and single-instance by design (calls are short-lived, server-bound). Horizontal scale-out would require a shared pub/sub store (note in `src/middleware/rateLimit.ts` applies to the login limiter too).
+
+## Testing
+
+```sh
+npm test        # running in server/ — API smoke tests (health, 404, validation, auth, rate limiting)
+npm run test:e2e # running in repo root — full browser e2e (requires the stack + Chrome)
+```
+
 ## Demo accounts (from seed)
 
 | Email                | Password     | Role       |
 | -------------------- | ------------ | ---------- |
 | employee@company.com | employee123  | EMPLOYEE   |
 | hr@company.com       | hr123        | HR         |
+| david@company.com    | david123     | EMPLOYEE   |
 | admin@company.com    | admin123     | ADMIN      |
 
 ## API

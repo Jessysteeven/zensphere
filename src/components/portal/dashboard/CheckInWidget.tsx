@@ -15,6 +15,7 @@ import { dstr, pad } from '@/lib/portal';
 import type { WorkMode } from '@/lib/portal';
 import { useAttendanceStore } from '@/store/portal/useAttendanceStore';
 import { Card, CardContent } from '@/components/ui/card';
+import { FacialAttendanceModal } from './FacialAttendanceModal';
 
 const WORK_MODES: WorkMode[] = ['Office', 'WFH', 'Remote', 'Field'];
 
@@ -34,6 +35,8 @@ export function CheckInWidget() {
   const setWorkMode = useAttendanceStore((s) => s.setWorkMode);
 
   const [now, setNow] = useState(() => new Date());
+  const [facialOpen, setFacialOpen] = useState(false);
+  const [facialAction, setFacialAction] = useState<'CHECK_IN' | 'CHECK_OUT'>('CHECK_IN');
 
   useEffect(() => {
     const id = window.setInterval(() => setNow(new Date()), 1000);
@@ -68,11 +71,19 @@ export function CheckInWidget() {
 
   function handlePrimary() {
     if (!checkedIn) {
-      checkIn();
-      toast.success('Checked in — have a great day!');
+      setFacialAction('CHECK_IN');
+      setFacialOpen(true);
     } else if (!checkedOut) {
+      setFacialAction('CHECK_OUT');
+      setFacialOpen(true);
+    }
+  }
+
+  function handleFacialSuccess() {
+    if (facialAction === 'CHECK_IN') {
+      checkIn();
+    } else {
       checkOut();
-      toast.success('Checked out — see you tomorrow!');
     }
   }
 
@@ -170,6 +181,13 @@ export function CheckInWidget() {
           Shift window: 9:00 AM – 6:00 PM · Grace: 15 min
         </p>
       </CardContent>
+
+      <FacialAttendanceModal
+        isOpen={facialOpen}
+        onClose={() => setFacialOpen(false)}
+        action={facialAction}
+        onSuccess={handleFacialSuccess}
+      />
     </Card>
   );
 }

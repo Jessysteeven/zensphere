@@ -1,4 +1,4 @@
-// PulseHR — Prisma schema (PostgreSQL)
+// ZenSphere — Prisma schema (PostgreSQL)
 
 generator client {
   provider = "prisma-client-js"
@@ -70,6 +70,8 @@ model User {
   tickets         Ticket[]        @relation("TicketRequester")
   assignedTickets Ticket[]        @relation("TicketAssignee")
   ticketComments  TicketComment[]
+  conversations   ConversationMember[]
+  messages        Message[]
 }
 
 model Profile {
@@ -83,6 +85,7 @@ model Profile {
   joiningDate DateTime @db.Date
   phone       String?
   region      String
+  faceDescriptor Json?
 
   @@index([department])
   @@index([region])
@@ -165,4 +168,42 @@ model TicketComment {
 
   @@index([ticketId])
   @@index([authorId])
+}
+
+model Conversation {
+  id        String   @id @default(cuid())
+  isGroup   Boolean  @default(false)
+  title     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  members  ConversationMember[]
+  messages Message[]
+
+  @@index([updatedAt])
+}
+
+model ConversationMember {
+  id             String      @id @default(cuid())
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  userId         String
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lastReadAt     DateTime?
+
+  @@unique([conversationId, userId])
+  @@index([userId])
+}
+
+model Message {
+  id             String       @id @default(cuid())
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  senderId       String
+  sender         User         @relation(fields: [senderId], references: [id], onDelete: Cascade)
+  body           String
+  createdAt      DateTime     @default(now())
+
+  @@index([conversationId, createdAt])
+  @@index([senderId])
 }
