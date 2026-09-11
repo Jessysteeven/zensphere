@@ -18,9 +18,8 @@ services:
     rootDir: server
     numInstances: 1
     autoDeploy: true
-    buildCommand: npm ci && npm run build
+    buildCommand: npm ci && npm run db:deploy && npm run build
     startCommand: node dist/index.js
-    preDeployCommand: npm run db:deploy
     healthCheckPath: /api/health
     envVars:
       - key: NODE_ENV
