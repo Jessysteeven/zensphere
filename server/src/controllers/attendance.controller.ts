@@ -216,7 +216,7 @@ export const all = asyncHandler(async (req: Request, res: Response) => {
           email: true,
           role: true,
           profile: {
-            select: { firstName: true, lastName: true, department: true, designation: true, region: true },
+            select: { firstName: true, lastName: true, department: true, designation: true, region: true, avatarImage: true },
           },
         },
       },

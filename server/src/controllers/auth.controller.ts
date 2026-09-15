@@ -21,6 +21,7 @@ function serializeUser(user: UserWithProfile) {
         joiningDate: user.profile.joiningDate,
         phone: user.profile.phone,
         region: user.profile.region,
+        avatarImage: user.profile.avatarImage,
       }
     : null;
   return {
@@ -68,6 +69,7 @@ export const register = asyncHandler(async (req: Request, res: Response) => {
           joiningDate,
           phone: body.phone ?? null,
           region: body.region,
+          avatarImage: body.avatarImage ?? null,
         },
       },
     },

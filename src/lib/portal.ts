@@ -18,6 +18,7 @@ export interface Employee {
   joinedOn: string;
   phone: string;
   avatarColor: string;
+  avatarImage?: string | null;
 }
 
 export type AttendanceStatus = 'present' | 'half-day' | 'absent' | 'leave';
@@ -42,7 +43,7 @@ export interface RegularizationRequest {
   status: 'Pending' | 'Approved' | 'Rejected';
 }
 
-export type LeaveType = 'Sick' | 'Casual' | 'Paid';
+export type LeaveType = 'CASUAL' | 'SICK' | 'EARNED';
 export type LeaveStatus = 'Pending' | 'Approved' | 'Rejected';
 
 export interface LeaveRequest {
@@ -65,12 +66,12 @@ export interface LeaveBalance {
 }
 
 export type TicketCategory =
-  | 'Payroll/Payslip'
-  | 'IT Equipment'
-  | 'HR Policy'
-  | 'General Inquiry';
+  | 'PAYROLL'
+  | 'IT_EQUIPMENT'
+  | 'HR_POLICY'
+  | 'GENERAL';
 
-export type TicketPriority = 'Low' | 'Medium' | 'High' | 'Urgent';
+export type TicketPriority = 'LOW' | 'MEDIUM' | 'HIGH' | 'URGENT';
 export type TicketStatus = 'Open' | 'In Progress' | 'Resolved' | 'Closed';
 
 export interface TicketResponse {
@@ -276,19 +277,36 @@ export const DESIGNATIONS = [
   'Finance Associate',
 ] as const;
 
-export const LEAVE_TYPES: LeaveType[] = ['Casual', 'Sick', 'Paid'];
+export const LEAVE_TYPES: LeaveType[] = ['CASUAL', 'SICK', 'EARNED'];
+export const LEAVE_TYPE_LABELS: Record<LeaveType, string> = {
+  CASUAL: 'Casual',
+  SICK: 'Sick',
+  EARNED: 'Paid',
+};
 export const TICKET_CATEGORIES: TicketCategory[] = [
-  'Payroll/Payslip',
-  'IT Equipment',
-  'HR Policy',
-  'General Inquiry',
+  'PAYROLL',
+  'IT_EQUIPMENT',
+  'HR_POLICY',
+  'GENERAL',
 ];
+export const TICKET_CATEGORY_LABELS: Record<TicketCategory, string> = {
+  PAYROLL: 'Payroll/Payslip',
+  IT_EQUIPMENT: 'IT Equipment',
+  HR_POLICY: 'HR Policy',
+  GENERAL: 'General Inquiry',
+};
 export const TICKET_PRIORITIES: TicketPriority[] = [
-  'Low',
-  'Medium',
-  'High',
-  'Urgent',
+  'LOW',
+  'MEDIUM',
+  'HIGH',
+  'URGENT',
 ];
+export const TICKET_PRIORITY_LABELS: Record<TicketPriority, string> = {
+  LOW: 'Low',
+  MEDIUM: 'Medium',
+  HIGH: 'High',
+  URGENT: 'Urgent',
+};
 export const TICKET_STATUSES: TicketStatus[] = [
   'Open',
   'In Progress',

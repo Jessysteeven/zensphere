@@ -13,6 +13,7 @@ interface CallContextValue {
   activeCall: ActiveCall | null;
   onRemoteStream: (email: string, stream: MediaStream) => void;
   nameFor: (email: string) => string;
+  imageFor: (email: string) => string | null;
 }
 
 const CallContext = createContext<CallContextValue | null>(null);
@@ -23,8 +24,11 @@ export function CallProvider({ children }: { children: ReactNode }) {
     active,
     incomingCallerName,
     incomingHostName,
+    incomingCallerImage,
     activePeerName,
+    activePeerImage,
     nameFor,
+    imageFor,
     isOnline,
     callUser,
     callGroup,
@@ -42,6 +46,7 @@ export function CallProvider({ children }: { children: ReactNode }) {
     activeCall: active,
     onRemoteStream: setRemoteStream,
     nameFor,
+    imageFor,
   };
 
   return (
@@ -51,6 +56,7 @@ export function CallProvider({ children }: { children: ReactNode }) {
       {incoming && incomingCallerName && (
         <IncomingCallModal
           callerName={incomingCallerName}
+          callerImage={incomingCallerImage}
           hostName={incomingHostName}
           callType={incoming.callType}
           isGroup={incoming.isGroup}
@@ -64,10 +70,12 @@ export function CallProvider({ children }: { children: ReactNode }) {
         <CallHost
           active={active}
           peerName={activePeerName}
+          peerImage={activePeerImage}
           webRtcRole={webRtcRole}
           onRemoteStream={setRemoteStream}
           onHangUp={hangUp}
           nameFor={nameFor}
+          imageFor={imageFor}
         />
       )}
     </CallContext.Provider>

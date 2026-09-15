@@ -6,9 +6,24 @@ interface AvatarProps {
   color?: string;
   className?: string;
   textClassName?: string;
+  src?: string | null;
 }
 
-export function Avatar({ name, color, className, textClassName }: AvatarProps) {
+export function Avatar({ name, color, className, textClassName, src }: AvatarProps) {
+  if (src) {
+    return (
+      <span
+        title={name}
+        className={cn(
+          'inline-flex shrink-0 overflow-hidden rounded-full bg-slate-500 shadow-sm',
+          className,
+        )}
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={src} alt={name} className="h-full w-full object-cover" />
+      </span>
+    );
+  }
   return (
     <span
       aria-hidden

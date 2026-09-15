@@ -12,6 +12,16 @@ function nowTime(): string {
   return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
+function toHHMM(value: Date | string): string {
+  const d = value instanceof Date ? value : new Date(value);
+  return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+export interface ServerTodayRecord {
+  checkIn: string | Date | null;
+  checkOut: string | Date | null;
+}
+
 export interface RegularizationInput {
   date: string;
   checkIn: string;
@@ -26,6 +36,7 @@ interface AttendanceStore {
   checkIn: (workMode?: WorkMode) => AttendanceDay;
   checkOut: () => AttendanceDay | null;
   setWorkMode: (workMode: WorkMode) => void;
+  syncTodayFromServer: (record: ServerTodayRecord | null) => void;
   submitRegularization: (input: RegularizationInput) => void;
   reset: () => void;
 }
@@ -96,6 +107,31 @@ export const useAttendanceStore = create<AttendanceStore>()((set, get) => {
         logs: s.logs.map((l) =>
           l.date === updated.date && l.userId === s.userId ? updated : l,
         ),
+      }));
+    },
+
+    syncTodayFromServer: (record) => {
+      if (!record) return;
+      const state = get();
+      const today = dstr(new Date());
+      const existing = todayLog(state.logs, state.userId);
+      const checkIn = record.checkIn ? toHHMM(record.checkIn) : (existing?.checkIn ?? null);
+      const checkOut = record.checkOut ? toHHMM(record.checkOut) : (existing?.checkOut ?? null);
+      const updated: AttendanceDay = {
+        id: `${state.userId}-${today}`,
+        userId: state.userId,
+        date: today,
+        checkIn,
+        checkOut,
+        status: checkIn ? 'present' : 'absent',
+        workMode: existing?.workMode ?? 'Office',
+      };
+      set((s) => ({
+        logs: existing
+          ? s.logs.map((l) => (
+              l.date === today && l.userId === s.userId ? updated : l
+            ))
+          : [...s.logs, updated],
       }));
     },
 

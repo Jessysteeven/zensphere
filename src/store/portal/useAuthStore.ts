@@ -15,6 +15,7 @@ export interface BackendProfile {
   joiningDate?: string | null;
   phone?: string | null;
   region?: string | null;
+  avatarImage?: string | null;
 }
 
 export interface BackendUser {
@@ -40,6 +41,7 @@ export function toEmployee(user: BackendUser): Employee {
     joinedOn: p.joiningDate ? p.joiningDate.slice(0, 10) : dstr(new Date()),
     phone: p.phone || '—',
     avatarColor: pickAvatarColor(user.email),
+    avatarImage: p.avatarImage ?? null,
   };
 }
 
@@ -54,6 +56,7 @@ interface AuthStore {
   loginAs: (email: string) => void;
   logout: () => void;
   addUser: (employee: Employee) => void;
+  updateCurrentUser: (patch: Partial<Employee>) => void;
 }
 
 export const useAuthStore = create<AuthStore>()(
@@ -111,6 +114,16 @@ export const useAuthStore = create<AuthStore>()(
             return { users: state.users.map((u) => (u.email.toLowerCase() === employee.email.toLowerCase() ? employee : u)) };
           }
           return { users: [...state.users, employee] };
+        });
+      },
+
+      updateCurrentUser: (patch) => {
+        const current = get().currentUser;
+        if (!current) return;
+        const updated = { ...current, ...patch };
+        set({
+          currentUser: updated,
+          users: get().users.map((u) => (u.id === updated.id ? updated : u)),
         });
       },
     }),

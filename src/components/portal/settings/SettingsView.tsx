@@ -6,7 +6,6 @@ import { Bell, Fingerprint, Globe2, Loader2 as Loader, RefreshCw, ShieldCheck, U
 import { cn } from '@/lib/utils';
 import { formatMedium, fromDstr } from '@/lib/portal';
 import { PageHeader } from '@/components/portal/common/PageHeader';
-import { Avatar } from '@/components/portal/common/Avatar';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import {
@@ -23,6 +22,7 @@ import { useHelpdeskStore } from '@/store/portal/useHelpdeskStore';
 import { SettingsPageSkeleton } from '@/components/portal/skeletons';
 import { usePortalLoading } from '@/hooks/usePortalLoading';
 import { fetchWithAuth } from '@/lib/api';
+import { AvatarPicker } from '@/components/portal/common/AvatarPicker';
 import { FaceEnrollmentModal } from '@/components/portal/profile/FaceEnrollmentModal';
 
 type FaceStatus = 'loading' | 'enrolled' | 'none' | 'error';
@@ -67,12 +67,31 @@ function Toggle({
 
 export function SettingsView() {
   const currentUser = useAuthStore((s) => s.currentUser);
+  const updateCurrentUser = useAuthStore((s) => s.updateCurrentUser);
   const [emailNotif, setEmailNotif] = useState(true);
   const [desktopNotif, setDesktopNotif] = useState(true);
   const [digestNotif, setDigestNotif] = useState(false);
   const [language, setLanguage] = useState('English (US)');
   const [faceStatus, setFaceStatus] = useState<FaceStatus>('loading');
   const [enrollOpen, setEnrollOpen] = useState(false);
+  const [avatarSaving, setAvatarSaving] = useState(false);
+
+  async function saveAvatar(dataUrl: string | null) {
+    if (!currentUser) return;
+    setAvatarSaving(true);
+    try {
+      await fetchWithAuth<{ message: string }>('/profile/avatar', {
+        method: 'PATCH',
+        body: JSON.stringify({ avatarImage: dataUrl }),
+      });
+      updateCurrentUser({ avatarImage: dataUrl });
+      toast.success(dataUrl ? 'Profile photo updated.' : 'Profile photo removed.');
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Could not update the profile photo.');
+    } finally {
+      setAvatarSaving(false);
+    }
+  }
 
   useEffect(() => {
     let active = true;
@@ -115,10 +134,14 @@ export function SettingsView() {
               <UserRound className="size-4 text-indigo-500" /> Profile
             </CardTitle>
           </CardHeader>
-          <CardContent>
-            <div className="flex items-center gap-4">
-              <Avatar name={name} color={currentUser.avatarColor} className="size-16" textClassName="text-xl" />
-              <div>
+          <CardContent className="flex flex-col gap-4">
+            <AvatarPicker
+              name={name}
+              value={currentUser.avatarImage ?? null}
+              onChange={(dataUrl) => void saveAvatar(dataUrl)}
+              size="size-20"
+            />
+            <div>
                 <p className="text-base font-semibold text-slate-900">{name}</p>
                 <p className="text-sm text-slate-500">{currentUser.designation}</p>
                 <p className="mt-1 inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium text-slate-600">
@@ -126,7 +149,11 @@ export function SettingsView() {
                   {currentUser.role === 'hr' ? 'HR / Admin' : 'Employee'}
                 </p>
               </div>
-            </div>
+            {avatarSaving && (
+              <p className="flex items-center gap-1.5 text-xs text-slate-400">
+                <Loader className="size-3.5 animate-spin" /> Saving photo…
+              </p>
+            )}
 
             <dl className="mt-5 grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
               {[

@@ -70,7 +70,7 @@ export function QuickCallStrip() {
                   className="flex items-center gap-3 rounded-xl border border-slate-100 bg-slate-50/60 px-3 py-2 transition-colors hover:border-indigo-200 hover:bg-indigo-50/40"
                 >
                   <div className="relative">
-                    <Avatar name={name} color={colleague.avatarColor} className="size-9" />
+                    <Avatar name={name} color={colleague.avatarColor} src={colleague.avatarImage} className="size-9" />
                     <span className="absolute -bottom-0.5 -right-0.5 size-2.5 rounded-full border-2 border-white bg-emerald-500" />
                   </div>
                   <div className="min-w-0">

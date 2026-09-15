@@ -27,22 +27,24 @@ import { FileDropzone } from '@/components/portal/common/FileDropzone';
 import {
   TICKET_CATEGORIES,
   TICKET_PRIORITIES,
+  TICKET_CATEGORY_LABELS,
+  TICKET_PRIORITY_LABELS,
 } from '@/lib/portal';
 import type { TicketCategory, TicketPriority } from '@/lib/portal';
 import { useHelpdeskStore } from '@/store/portal/useHelpdeskStore';
 
 const PRIORITY_STYLES: Record<TicketPriority, string> = {
-  Low: 'border-slate-300 text-slate-600 hover:border-slate-400',
-  Medium: 'border-sky-300 text-sky-700 hover:border-sky-400',
-  High: 'border-amber-300 text-amber-700 hover:border-amber-400',
-  Urgent: 'border-rose-300 text-rose-700 hover:border-rose-400',
+  LOW: 'border-slate-300 text-slate-600 hover:border-slate-400',
+  MEDIUM: 'border-sky-300 text-sky-700 hover:border-sky-400',
+  HIGH: 'border-amber-300 text-amber-700 hover:border-amber-400',
+  URGENT: 'border-rose-300 text-rose-700 hover:border-rose-400',
 };
 
 const PRIORITY_ACTIVE: Record<TicketPriority, string> = {
-  Low: 'border-slate-800 bg-slate-800 text-white',
-  Medium: 'border-sky-600 bg-sky-600 text-white',
-  High: 'border-amber-500 bg-amber-500 text-white',
-  Urgent: 'border-rose-600 bg-rose-600 text-white',
+  LOW: 'border-slate-800 bg-slate-800 text-white',
+  MEDIUM: 'border-sky-600 bg-sky-600 text-white',
+  HIGH: 'border-amber-500 bg-amber-500 text-white',
+  URGENT: 'border-rose-600 bg-rose-600 text-white',
 };
 
 interface RaiseTicketModalProps {
@@ -53,16 +55,16 @@ interface RaiseTicketModalProps {
 export function RaiseTicketModal({ open, onOpenChange }: RaiseTicketModalProps) {
   const raiseTicket = useHelpdeskStore((s) => s.raiseTicket);
 
-  const [category, setCategory] = useState<TicketCategory>('General Inquiry');
-  const [priority, setPriority] = useState<TicketPriority>('Medium');
+  const [category, setCategory] = useState<TicketCategory>('GENERAL');
+  const [priority, setPriority] = useState<TicketPriority>('MEDIUM');
   const [subject, setSubject] = useState('');
   const [description, setDescription] = useState('');
   const [attachments, setAttachments] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
 
   function reset() {
-    setCategory('General Inquiry');
-    setPriority('Medium');
+    setCategory('GENERAL');
+    setPriority('MEDIUM');
     setSubject('');
     setDescription('');
     setAttachments([]);
@@ -72,6 +74,10 @@ export function RaiseTicketModal({ open, onOpenChange }: RaiseTicketModalProps) 
   function handleSubmit() {
     if (!subject.trim()) {
       setError('Add a short subject line.');
+      return;
+    }
+    if (subject.trim().length < 3) {
+      setError('Subject must be at least 3 characters.');
       return;
     }
     if (description.trim().length < 10) {
@@ -116,7 +122,7 @@ export function RaiseTicketModal({ open, onOpenChange }: RaiseTicketModalProps) 
               <SelectContent>
                 {TICKET_CATEGORIES.map((c) => (
                   <SelectItem key={c} value={c}>
-                    {c}
+                    {TICKET_CATEGORY_LABELS[c]}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -126,19 +132,19 @@ export function RaiseTicketModal({ open, onOpenChange }: RaiseTicketModalProps) 
           <div>
             <Label className="mb-1.5 block">Priority</Label>
             <div className="grid grid-cols-4 gap-2">
-              {TICKET_PRIORITIES.map((p) => (
-                <button
-                  key={p}
-                  type="button"
-                  onClick={() => setPriority(p)}
-                  className={cn(
-                    'rounded-lg border-2 px-2 py-1.5 text-xs font-semibold transition-colors',
-                    priority === p ? PRIORITY_ACTIVE[p] : PRIORITY_STYLES[p],
-                  )}
-                >
-                  {p}
-                </button>
-              ))}
+{TICKET_PRIORITIES.map((p) => (
+                    <button
+                      key={p}
+                      type="button"
+                      onClick={() => setPriority(p)}
+                      className={cn(
+                        'rounded-lg border-2 px-2 py-1.5 text-xs font-semibold transition-colors',
+                        priority === p ? PRIORITY_ACTIVE[p] : PRIORITY_STYLES[p],
+                      )}
+                    >
+                      {TICKET_PRIORITY_LABELS[p]}
+                    </button>
+                  ))}
             </div>
           </div>
 

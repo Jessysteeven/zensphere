@@ -7,6 +7,7 @@ import type { CallType } from '@/lib/signaling';
 
 interface IncomingCallModalProps {
   callerName: string;
+  callerImage: string | null;
   hostName: string | null;
   callType: CallType;
   isGroup: boolean;
@@ -20,6 +21,7 @@ const AUTO_END_MS = 30_000;
 
 export function IncomingCallModal({
   callerName,
+  callerImage,
   hostName,
   callType,
   isGroup,
@@ -50,7 +52,7 @@ export function IncomingCallModal({
       <div className="w-full max-w-sm overflow-hidden rounded-2xl bg-white shadow-2xl">
         <div className="flex flex-col items-center gap-3 px-6 pb-6 pt-8 text-center">
           <div className="relative">
-            <Avatar name={via} className="size-16" textClassName="text-xl" />
+            <Avatar name={via} src={callerImage ?? undefined} className="size-16" textClassName="text-xl" />
             <span className="absolute -bottom-1 -right-1 flex size-6 items-center justify-center rounded-full bg-indigo-600 text-white ring-2 ring-white">
               {isVideo ? <Video className="size-3.5" /> : <Phone className="size-3.5" />}
             </span>

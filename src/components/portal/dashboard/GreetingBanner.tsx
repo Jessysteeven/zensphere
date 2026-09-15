@@ -40,7 +40,7 @@ export function GreetingBanner({ user }: GreetingBannerProps) {
         </div>
 
         <div className="flex items-center gap-4 rounded-xl border border-white/10 bg-white/5 p-3 pr-6 backdrop-blur">
-          <Avatar name={fullName} color={user.avatarColor} className="size-14" textClassName="text-lg" />
+          <Avatar name={fullName} color={user.avatarColor} src={user.avatarImage} className="size-14" textClassName="text-lg" />
           <div>
             <p className="text-sm font-semibold text-white">{fullName}</p>
             <p className="text-xs text-slate-300">{user.department} · {user.location}</p>

@@ -60,6 +60,14 @@ export function useCallManager() {
     [],
   );
 
+  const userImage = useCallback(
+    (email: string) => {
+      const u = usersRef.current.find((x) => x.email === email);
+      return u?.avatarImage ?? null;
+    },
+    [],
+  );
+
   // ---- incoming call handling ----
   useEffect(() => {
     const unsubscribe = signaling.on((msg) => {
@@ -238,8 +246,11 @@ export function useCallManager() {
     active,
     incomingCallerName: incoming ? userName(incoming.callerEmail) : null,
     incomingHostName: incoming ? userName(incoming.hostEmail) : null,
+    incomingCallerImage: incoming ? userImage(incoming.callerEmail) : null,
     activePeerName: active && !active.isGroup ? userName(active.participants.find((p) => p !== currentUser?.email) ?? '') : null,
+    activePeerImage: active && !active.isGroup ? userImage(active.participants.find((p) => p !== currentUser?.email) ?? '') : null,
     nameFor: userName,
+    imageFor: userImage,
     isOnline,
     callUser,
     callGroup,

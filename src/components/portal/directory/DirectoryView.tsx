@@ -214,7 +214,7 @@ export function DirectoryView() {
               >
                 <CardContent className="p-5">
                   <div className="flex items-start gap-3">
-                    <Avatar name={name} color={employee.avatarColor} className="size-12" textClassName="text-base" />
+                    <Avatar name={name} color={employee.avatarColor} src={employee.avatarImage} className="size-12" textClassName="text-base" />
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center justify-between gap-2">
                         <p className="truncate text-sm font-semibold text-slate-900">{name}</p>
@@ -279,7 +279,7 @@ export function DirectoryView() {
                       <tr key={employee.id} className="transition-colors hover:bg-slate-50">
                         <td className="px-4 py-3">
                           <div className="flex items-center gap-2.5">
-                            <Avatar name={name} color={employee.avatarColor} className="size-8" />
+                            <Avatar name={name} color={employee.avatarColor} src={employee.avatarImage} className="size-8" />
                             <span className="font-medium text-slate-800">{name}</span>
                           </div>
                         </td>

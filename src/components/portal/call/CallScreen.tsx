@@ -18,7 +18,9 @@ interface CallScreenProps {
   call: ActiveCall;
   myEmail: string;
   peerName: string | null;
+  peerImage: string | null;
   nameFor: (email: string) => string;
+  imageFor: (email: string) => string | null;
   onHangUp: () => void;
 }
 
@@ -26,9 +28,10 @@ interface RemoteVideoTileProps {
   email: string;
   stream?: MediaStream;
   name: string;
+  image?: string | null;
 }
 
-function RemoteVideoTile({ email, stream, name }: RemoteVideoTileProps) {
+function RemoteVideoTile({ email, stream, name, image }: RemoteVideoTileProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
@@ -55,7 +58,7 @@ function RemoteVideoTile({ email, stream, name }: RemoteVideoTileProps) {
       />
       {!stream && (
         <div className="flex aspect-video flex-col items-center justify-center gap-2 text-slate-300">
-          <Avatar name={name} className="size-14" textClassName="text-lg" />
+          <Avatar name={name} src={image ?? undefined} className="size-14" textClassName="text-lg" />
           <span className="flex items-center gap-1.5 text-xs">
             <Loader2 className="size-3 animate-spin" />
             Connecting…
@@ -93,7 +96,7 @@ function formatDuration(totalSeconds: number): string {
   return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
 }
 
-export function CallScreen({ call, myEmail, peerName, nameFor, onHangUp }: CallScreenProps) {
+export function CallScreen({ call, myEmail, peerName, peerImage, nameFor, imageFor, onHangUp }: CallScreenProps) {
   const [micOn, setMicOn] = useState(true);
   const [camOn, setCamOn] = useState(true);
   const localVideoRef = useRef<HTMLVideoElement>(null);
@@ -188,7 +191,7 @@ export function CallScreen({ call, myEmail, peerName, nameFor, onHangUp }: CallS
 
             {!call.remoteStreams[singlePeer] && (
               <div className="flex flex-col items-center gap-6 text-slate-300">
-                <Avatar name={peerName ?? ''} className="size-28" textClassName="text-4xl" />
+                <Avatar name={peerName ?? ''} src={peerImage ?? undefined} className="size-28" textClassName="text-4xl" />
                 <div className="flex items-center gap-2 text-sm">
                   <Loader2 className="size-4 animate-spin" />
                   <span>{peerName} is being connected…</span>
@@ -225,12 +228,13 @@ export function CallScreen({ call, myEmail, peerName, nameFor, onHangUp }: CallS
                 email={email}
                 stream={call.remoteStreams[email]}
                 name={nameFor(email)}
+                image={imageFor(email)}
               />
             ))}
           </div>
         ) : (
           <div className="flex flex-col items-center gap-6 text-slate-200">
-            <Avatar name={peerName ?? ''} className="size-32" textClassName="text-5xl" />
+            <Avatar name={peerName ?? ''} src={peerImage ?? undefined} className="size-32" textClassName="text-5xl" />
             <div className="text-lg font-medium">{peerName}</div>
             <div className="flex items-center gap-2 text-sm text-slate-400">
               <Loader2 className={cn('size-4', live ? 'hidden' : 'animate-spin')} />

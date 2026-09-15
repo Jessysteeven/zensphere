@@ -9,10 +9,12 @@ import { CallScreen } from './CallScreen';
 interface CallHostProps {
   active: ActiveCall;
   peerName: string | null;
+  peerImage: string | null;
   webRtcRole: 'caller' | 'callee';
   onRemoteStream: (email: string, stream: MediaStream) => void;
   onHangUp: () => void;
   nameFor: (email: string) => string;
+  imageFor: (email: string) => string | null;
 }
 
 /**
@@ -23,10 +25,12 @@ interface CallHostProps {
 export function CallHost({
   active,
   peerName,
+  peerImage,
   webRtcRole,
   onRemoteStream,
   onHangUp,
   nameFor,
+  imageFor,
 }: CallHostProps) {
   const currentUser = useCurrentUser();
   const myEmail = currentUser?.email ?? '';
@@ -50,7 +54,9 @@ export function CallHost({
       call={active}
       myEmail={myEmail}
       peerName={peerName}
+      peerImage={peerImage}
       nameFor={nameFor}
+      imageFor={imageFor}
       onHangUp={onHangUp}
     />
   );

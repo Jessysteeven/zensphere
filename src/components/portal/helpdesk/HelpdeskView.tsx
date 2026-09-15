@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react';
 import { ClipboardList, LifeBuoy, Plus, Search } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { shortDate } from '@/lib/portal';
+import { shortDate, TICKET_CATEGORY_LABELS, TICKET_PRIORITY_LABELS } from '@/lib/portal';
 import type { Ticket, TicketCategory, TicketPriority, TicketStatus } from '@/lib/portal';
 import { PageHeader } from '@/components/portal/common/PageHeader';
 import { StatusBadge } from '@/components/portal/common/StatusBadge';
@@ -29,10 +29,10 @@ import { TicketDetailModal } from './TicketDetailModal';
 const MY_STATUS_FILTERS: Array<TicketStatus | 'All'> = ['All', 'Open', 'In Progress', 'Resolved', 'Closed'];
 
 const PRIORITY_DOT: Record<TicketPriority, string> = {
-  Low: 'bg-slate-300',
-  Medium: 'bg-sky-400',
-  High: 'bg-amber-400',
-  Urgent: 'bg-rose-500',
+  LOW: 'bg-slate-300',
+  MEDIUM: 'bg-sky-400',
+  HIGH: 'bg-amber-400',
+  URGENT: 'bg-rose-500',
 };
 
 export function HelpdeskView() {
@@ -148,11 +148,11 @@ export function HelpdeskView() {
                       <p className="font-mono text-[11px] font-medium text-indigo-600">{ticket.id}</p>
                       <p className="mt-1 text-sm font-semibold text-slate-900">{ticket.subject}</p>
                     </div>
-                    <span className={cn('mt-1 size-2.5 shrink-0 rounded-full', PRIORITY_DOT[ticket.priority])} title={ticket.priority} />
+                    <span className={cn('mt-1 size-2.5 shrink-0 rounded-full', PRIORITY_DOT[ticket.priority])} title={TICKET_PRIORITY_LABELS[ticket.priority]} />
                   </div>
                   <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-slate-500">{ticket.description}</p>
                   <div className="mt-3 flex flex-wrap items-center gap-1.5">
-                    <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs text-slate-600">{ticket.category}</span>
+                    <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs text-slate-600">{TICKET_CATEGORY_LABELS[ticket.category]}</span>
                     <StatusBadge status={ticket.status} />
                   </div>
                   <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3">
@@ -184,10 +184,10 @@ export function HelpdeskView() {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="All">All priorities</SelectItem>
-                  <SelectItem value="Urgent">Urgent</SelectItem>
-                  <SelectItem value="High">High</SelectItem>
-                  <SelectItem value="Medium">Medium</SelectItem>
-                  <SelectItem value="Low">Low</SelectItem>
+                  <SelectItem value="URGENT">Urgent</SelectItem>
+                  <SelectItem value="HIGH">High</SelectItem>
+                  <SelectItem value="MEDIUM">Medium</SelectItem>
+                  <SelectItem value="LOW">Low</SelectItem>
                 </SelectContent>
               </Select>
               <Select value={queueCategory} onValueChange={(v) => setQueueCategory(v as TicketCategory | 'All')}>
@@ -196,10 +196,10 @@ export function HelpdeskView() {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="All">All categories</SelectItem>
-                  <SelectItem value="Payroll/Payslip">Payroll/Payslip</SelectItem>
-                  <SelectItem value="IT Equipment">IT Equipment</SelectItem>
-                  <SelectItem value="HR Policy">HR Policy</SelectItem>
-                  <SelectItem value="General Inquiry">General Inquiry</SelectItem>
+                  <SelectItem value="PAYROLL">Payroll/Payslip</SelectItem>
+                  <SelectItem value="IT_EQUIPMENT">IT Equipment</SelectItem>
+                  <SelectItem value="HR_POLICY">HR Policy</SelectItem>
+                  <SelectItem value="GENERAL">General Inquiry</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -238,13 +238,13 @@ export function HelpdeskView() {
                             </td>
                             <td className="px-4 py-3">
                               <div className="flex items-center gap-2">
-                                <Avatar name={requester} color={requesterUser?.avatarColor} className="size-7" />
+                                <Avatar name={requester} color={requesterUser?.avatarColor} src={requesterUser?.avatarImage} className="size-7" />
                                 <span className="text-slate-700">{requester}</span>
                               </div>
                             </td>
-                            <td className="px-4 py-3 text-slate-500">{ticket.category}</td>
+                            <td className="px-4 py-3 text-slate-500">{TICKET_CATEGORY_LABELS[ticket.category]}</td>
                             <td className="px-4 py-3">
-                              <StatusBadge status={ticket.priority} />
+                              <StatusBadge status={ticket.priority} label={TICKET_PRIORITY_LABELS[ticket.priority]} />
                             </td>
                             <td className="px-4 py-3 text-slate-500">{shortDate(ticket.createdAt)}</td>
                             <td className="px-4 py-3">

@@ -19,6 +19,7 @@ const userWithProfile = {
       joiningDate: true,
       phone: true,
       region: true,
+      avatarImage: true,
     },
   },
 } as const;

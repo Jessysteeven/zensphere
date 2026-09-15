@@ -63,6 +63,7 @@ function Bubble({ message, isMine }: { message: ChatMessage; isMine: boolean }) 
 
 function Thread({ conversation }: { conversation: ChatConversation }) {
   const myEmail = useAuthStore((s) => s.currentUser?.email ?? '');
+  const users = useAuthStore((s) => s.users);
   const messageList = useChatStore((s) => s.messages[conversation.id]);
   const messages = messageList ?? EMPTY_MESSAGES;
   const hasMore = useChatStore((s) => !!s.hasMore[conversation.id]);
@@ -84,6 +85,11 @@ function Thread({ conversation }: { conversation: ChatConversation }) {
   const nameFor = useMemo(
     () => new Map(conversation.members.map((m) => [m.email, m.name])),
     [conversation.members],
+  );
+
+  const avatarByEmail = useMemo(
+    () => new Map(users.map((u) => [u.email, u.avatarImage ?? null])),
+    [users],
   );
 
   const typingNames = typing.map((email) => nameFor.get(email) ?? email);
@@ -117,6 +123,11 @@ function Thread({ conversation }: { conversation: ChatConversation }) {
         </button>
         <Avatar
           name={conversationTitle(conversation, myEmail)}
+          src={
+            conversation.isGroup
+              ? undefined
+              : (avatarByEmail.get(otherMembers(conversation, myEmail)[0]?.email ?? '') ?? undefined)
+          }
           className="size-9"
           textClassName="text-sm"
         />
@@ -150,7 +161,7 @@ function Thread({ conversation }: { conversation: ChatConversation }) {
           <div key={message.id} className={cn('flex', message.senderEmail === myEmail && 'justify-end')}>
             {conversation.isGroup && message.senderEmail !== myEmail && (
               <div className="mr-2 mt-auto">
-                <Avatar name={message.senderName} className="size-6" textClassName="text-[10px]" />
+                <Avatar name={message.senderName} src={avatarByEmail.get(message.senderEmail) ?? undefined} className="size-6" textClassName="text-[10px]" />
               </div>
             )}
             <Bubble message={message} isMine={message.senderEmail === myEmail} />
@@ -194,6 +205,7 @@ export function ChatView() {
   const typing = useChatStore((s) => s.typing);
   const openConversation = useChatStore((s) => s.openConversation);
   const myEmail = useAuthStore((s) => s.currentUser?.email ?? '');
+  const users = useAuthStore((s) => s.users);
   const [modalOpen, setModalOpen] = useState(false);
 
   const active = conversations.find((c) => c.id === activeId) ?? null;
@@ -205,6 +217,11 @@ export function ChatView() {
     }
     return map;
   }, [conversations]);
+
+  const avatarByEmail = useMemo(
+    () => new Map(users.map((u) => [u.email, u.avatarImage ?? null])),
+    [users],
+  );
 
   return (
     <div className="flex h-[calc(100vh-9rem)] flex-col">
@@ -262,7 +279,16 @@ export function ChatView() {
                         isActive ? 'bg-indigo-50/70' : 'hover:bg-slate-50',
                       )}
                     >
-                      <Avatar name={title} className="size-11" textClassName="text-sm" />
+                      <Avatar
+                          name={title}
+                          src={
+                            conversation.isGroup
+                              ? undefined
+                              : (avatarByEmail.get(others[0]?.email ?? '') ?? undefined)
+                          }
+                          className="size-11"
+                          textClassName="text-sm"
+                        />
                       <div className="min-w-0 flex-1">
                         <div className="flex items-baseline justify-between gap-2">
                           <p

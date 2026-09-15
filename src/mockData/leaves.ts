@@ -1,16 +1,16 @@
-import type { LeaveBalance, LeaveRequest } from '@/lib/portal';
+﻿import type { LeaveBalance, LeaveRequest } from '@/lib/portal';
 
 export const LEAVE_BALANCES: LeaveBalance[] = [
-  { type: 'Casual', total: 12, used: 4 },
-  { type: 'Sick', total: 10, used: 2 },
-  { type: 'Paid', total: 18, used: 6 },
+  { type: 'CASUAL', total: 12, used: 4 },
+  { type: 'SICK', total: 10, used: 2 },
+  { type: 'EARNED', total: 18, used: 6 },
 ];
 
 export const LEAVE_REQUESTS: LeaveRequest[] = [
   {
     id: 'LV-1024',
     userId: 'EMP0042',
-    type: 'Casual',
+    type: 'CASUAL',
     startDate: '2026-07-20',
     endDate: '2026-07-21',
     totalDays: 2,
@@ -22,7 +22,7 @@ export const LEAVE_REQUESTS: LeaveRequest[] = [
   {
     id: 'LV-1031',
     userId: 'EMP0042',
-    type: 'Sick',
+    type: 'SICK',
     startDate: '2026-08-18',
     endDate: '2026-08-18',
     totalDays: 1,
@@ -34,7 +34,7 @@ export const LEAVE_REQUESTS: LeaveRequest[] = [
   {
     id: 'LV-0998',
     userId: 'EMP0042',
-    type: 'Paid',
+    type: 'EARNED',
     startDate: '2026-04-27',
     endDate: '2026-05-01',
     totalDays: 5,
@@ -46,7 +46,7 @@ export const LEAVE_REQUESTS: LeaveRequest[] = [
   {
     id: 'LV-1033',
     userId: 'EMP0101',
-    type: 'Casual',
+    type: 'CASUAL',
     startDate: '2026-08-24',
     endDate: '2026-08-25',
     totalDays: 2,
@@ -58,7 +58,7 @@ export const LEAVE_REQUESTS: LeaveRequest[] = [
   {
     id: 'LV-1032',
     userId: 'EMP0102',
-    type: 'Sick',
+    type: 'SICK',
     startDate: '2026-08-12',
     endDate: '2026-08-13',
     totalDays: 2,
@@ -70,7 +70,7 @@ export const LEAVE_REQUESTS: LeaveRequest[] = [
   {
     id: 'LV-1030',
     userId: 'EMP0103',
-    type: 'Paid',
+    type: 'EARNED',
     startDate: '2026-09-07',
     endDate: '2026-09-11',
     totalDays: 5,
@@ -82,7 +82,7 @@ export const LEAVE_REQUESTS: LeaveRequest[] = [
   {
     id: 'LV-1029',
     userId: 'EMP0104',
-    type: 'Casual',
+    type: 'CASUAL',
     startDate: '2026-07-30',
     endDate: '2026-07-31',
     totalDays: 2,
@@ -94,7 +94,7 @@ export const LEAVE_REQUESTS: LeaveRequest[] = [
   {
     id: 'LV-1027',
     userId: 'EMP0105',
-    type: 'Sick',
+    type: 'SICK',
     startDate: '2026-08-04',
     endDate: '2026-08-04',
     totalDays: 1,
@@ -104,3 +104,4 @@ export const LEAVE_REQUESTS: LeaveRequest[] = [
     appliedOn: '2026-07-29',
   },
 ];
+

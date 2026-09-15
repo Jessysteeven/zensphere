@@ -23,9 +23,11 @@ import {
   dstr,
   daysBetween,
   fromDstr,
+  LEAVE_TYPE_LABELS,
   minutesToLabel,
   pad,
   shortDate,
+  TICKET_CATEGORY_LABELS,
   timeToMinutes,
   to12h,
 } from '@/lib/portal';
@@ -46,9 +48,9 @@ import { hoursWorked } from '@/mockData/attendance';
 import { upcomingHolidays } from '@/mockData/holidays';
 
 const BALANCE_STYLES: Record<LeaveType, { icon: LucideIcon; bar: string; chip: string }> = {
-  Casual: { icon: Palmtree, bar: 'bg-sky-500', chip: 'bg-sky-100 text-sky-700' },
-  Sick: { icon: CircleDollarSign, bar: 'bg-amber-500', chip: 'bg-amber-100 text-amber-700' },
-  Paid: { icon: CalendarDays, bar: 'bg-indigo-500', chip: 'bg-indigo-100 text-indigo-700' },
+  CASUAL: { icon: Palmtree, bar: 'bg-sky-500', chip: 'bg-sky-100 text-sky-700' },
+  SICK: { icon: CircleDollarSign, bar: 'bg-amber-500', chip: 'bg-amber-100 text-amber-700' },
+  EARNED: { icon: CalendarDays, bar: 'bg-indigo-500', chip: 'bg-indigo-100 text-indigo-700' },
 };
 
 interface ActivityEntry {
@@ -107,7 +109,7 @@ function buildActivity(
           : leave.status === 'Rejected'
             ? 'bg-rose-100 text-rose-600'
             : 'bg-amber-100 text-amber-600',
-      title: `${leave.type} leave ${leave.status.toLowerCase()} · ${leave.totalDays} day${leave.totalDays > 1 ? 's' : ''}`,
+      title: `${LEAVE_TYPE_LABELS[leave.type]} leave ${leave.status.toLowerCase()} · ${leave.totalDays} day${leave.totalDays > 1 ? 's' : ''}`,
       subtitle: leave.status === 'Pending' ? 'Under review' : leave.approverNotes || 'See details',
       date: leave.appliedOn,
     });
@@ -124,7 +126,7 @@ function buildActivity(
       icon: LifeBuoy,
       iconClass: 'bg-sky-100 text-sky-600',
       title: `${ticket.status === 'Open' ? 'Raised' : 'Updated'} ticket · ${ticket.subject}`,
-      subtitle: `${ticket.id} · ${ticket.category}`,
+      subtitle: `${ticket.id} · ${TICKET_CATEGORY_LABELS[ticket.category]}`,
       date: ticket.createdAt,
     });
   });
@@ -225,7 +227,7 @@ export function DashboardView() {
                       <span className={cn('flex size-7 items-center justify-center rounded-lg', style.chip)}>
                         <Icon className="size-4" />
                       </span>
-                      <span className="text-sm font-medium text-slate-700">{balance.type} Leave</span>
+                      <span className="text-sm font-medium text-slate-700">{LEAVE_TYPE_LABELS[balance.type]} Leave</span>
                     </div>
                     <span className="text-xs text-slate-500">
                       <span className="font-semibold text-slate-800">{balance.total - balance.used}</span>/{balance.total} left

@@ -24,6 +24,7 @@ import {
 import { DEPARTMENTS, DESIGNATIONS, PORTAL_LOCATIONS } from '@/lib/portal';
 import type { Role } from '@/lib/portal';
 import { fetchWithAuth } from '@/lib/api';
+import { AvatarPicker } from '@/components/portal/common/AvatarPicker';
 import {
   useAuthStore,
   useCurrentUser,
@@ -37,6 +38,8 @@ interface AddEmployeeModalProps {
 }
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const NAME_RE = /^[A-Za-z][A-Za-z' -]*$/;
+const PHONE_RE = /^\+?[0-9\s()-]{7,15}$/;
 const ROLE_TO_API: Record<Role, 'EMPLOYEE' | 'HR' | 'ADMIN'> = {
   employee: 'EMPLOYEE',
   hr: 'HR',
@@ -57,6 +60,7 @@ export function AddEmployeeModal({ open, onOpenChange }: AddEmployeeModalProps) 
   const [phone, setPhone] = useState('');
   const [joiningDate, setJoiningDate] = useState('');
   const [region, setRegion] = useState<string>(PORTAL_LOCATIONS[0]);
+  const [avatarImage, setAvatarImage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -73,13 +77,21 @@ export function AddEmployeeModal({ open, onOpenChange }: AddEmployeeModalProps) 
     setPhone('');
     setJoiningDate('');
     setRegion(PORTAL_LOCATIONS[0]);
+    setAvatarImage(null);
     setError(null);
   }
 
   async function handleSubmit() {
     if (submitting) return;
-    if (!firstName.trim() || !lastName.trim()) {
-      setError('First and last name are required.');
+    const trimmedFirst = firstName.trim();
+    const trimmedLast = lastName.trim();
+    const trimmedPhone = phone.trim();
+    if (trimmedFirst.length < 2 || trimmedLast.length < 2) {
+      setError('First and last name must be at least 2 characters each.');
+      return;
+    }
+    if (!NAME_RE.test(trimmedFirst) || !NAME_RE.test(trimmedLast)) {
+      setError('Names can only contain letters, spaces, hyphens and apostrophes.');
       return;
     }
     if (!EMAIL_RE.test(email.trim())) {
@@ -88,6 +100,10 @@ export function AddEmployeeModal({ open, onOpenChange }: AddEmployeeModalProps) 
     }
     if (password.length < 8) {
       setError('Password must be at least 8 characters.');
+      return;
+    }
+    if (trimmedPhone && !PHONE_RE.test(trimmedPhone)) {
+      setError('Enter a valid phone number (7–15 digits, optional +, spaces or dashes).');
       return;
     }
     if (role !== 'employee' && !isAdmin) {
@@ -103,14 +119,15 @@ export function AddEmployeeModal({ open, onOpenChange }: AddEmployeeModalProps) 
         body: JSON.stringify({
           email: email.trim(),
           password,
-          firstName: firstName.trim(),
-          lastName: lastName.trim(),
+          firstName: trimmedFirst,
+          lastName: trimmedLast,
           department,
           designation,
-          phone: phone.trim() || null,
+          phone: trimmedPhone || null,
           joiningDate: joiningDate || undefined,
           region,
           role: ROLE_TO_API[role],
+          avatarImage: avatarImage ?? undefined,
         }),
       });
 
@@ -145,6 +162,15 @@ export function AddEmployeeModal({ open, onOpenChange }: AddEmployeeModalProps) 
         </DialogHeader>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="sm:col-span-2">
+            <Label className="mb-1.5 block">Profile photo (optional)</Label>
+            <AvatarPicker
+              name={`${firstName.trim() || 'New'} ${lastName.trim() || 'Employee'}`}
+              value={avatarImage}
+              onChange={setAvatarImage}
+              size="size-20"
+            />
+          </div>
           <div>
             <Label htmlFor="emp-first" className="mb-1.5 block">First name</Label>
             <Input id="emp-first" placeholder="Aarav" value={firstName} onChange={(e) => setFirstName(e.target.value)} />
@@ -217,7 +243,15 @@ export function AddEmployeeModal({ open, onOpenChange }: AddEmployeeModalProps) 
           </div>
           <div className="sm:col-span-2">
             <Label htmlFor="emp-phone" className="mb-1.5 block">Phone (optional)</Label>
-            <Input id="emp-phone" placeholder="+91 …" value={phone} onChange={(e) => setPhone(e.target.value)} />
+            <Input
+              id="emp-phone"
+              type="tel"
+              inputMode="tel"
+              maxLength={20}
+              placeholder="+91 98765 43210"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+            />
           </div>
           <div className="sm:col-span-2">
             <Label className="mb-1.5 block">Region</Label>

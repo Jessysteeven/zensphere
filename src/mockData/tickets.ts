@@ -1,11 +1,11 @@
-import type { Ticket } from '@/lib/portal';
+﻿import type { Ticket } from '@/lib/portal';
 
 export const TICKETS: Ticket[] = [
   {
     id: 'TK-2026-014',
     userId: 'EMP0042',
-    category: 'Payroll/Payslip',
-    priority: 'Urgent',
+    category: 'PAYROLL',
+    priority: 'URGENT',
     subject: 'Payslip mismatch for July',
     description:
       'The July payslip shows a different HRA amount than my offer letter. Could you verify the component split and correct it before the bank transfer?',
@@ -18,8 +18,8 @@ export const TICKETS: Ticket[] = [
   {
     id: 'TK-2026-012',
     userId: 'EMP0042',
-    category: 'IT Equipment',
-    priority: 'Medium',
+    category: 'IT_EQUIPMENT',
+    priority: 'MEDIUM',
     subject: 'Wifi adapter not connecting after update',
     description:
       'After the latest OS update my external wifi adapter keeps disconnecting every few minutes.',
@@ -40,8 +40,8 @@ export const TICKETS: Ticket[] = [
   {
     id: 'TK-2026-013',
     userId: 'EMP0101',
-    category: 'IT Equipment',
-    priority: 'High',
+    category: 'IT_EQUIPMENT',
+    priority: 'HIGH',
     subject: 'Laptop replacement request',
     description:
       'My MacBook Pro (2019) is 7 years old, battery health at 63% and fans are very loud during builds. Requesting a replacement.',
@@ -54,7 +54,7 @@ export const TICKETS: Ticket[] = [
         id: 'R-2',
         author: 'Priya Sharma',
         authorRole: 'HR Manager',
-        body: 'Checked with IT asset team — you are eligible under the 4-year refresh policy. Quoting new hardware this week.',
+        body: 'Checked with IT asset team â€” you are eligible under the 4-year refresh policy. Quoting new hardware this week.',
         createdAt: '2026-08-05',
       },
     ],
@@ -62,8 +62,8 @@ export const TICKETS: Ticket[] = [
   {
     id: 'TK-2026-011',
     userId: 'EMP0102',
-    category: 'Payroll/Payslip',
-    priority: 'Medium',
+    category: 'PAYROLL',
+    priority: 'MEDIUM',
     subject: 'Tax deduction query for US',
     description:
       'Need clarification on how the 401(k) employer match shows up on the W-2 and whether I need to file anything extra.',
@@ -76,8 +76,8 @@ export const TICKETS: Ticket[] = [
   {
     id: 'TK-2026-010',
     userId: 'EMP0103',
-    category: 'HR Policy',
-    priority: 'Low',
+    category: 'HR_POLICY',
+    priority: 'LOW',
     subject: 'Remote work policy for Bengaluru',
     description:
       'Is 3 days a week mandatory in office for engineering? Wanted to confirm the hybrid policy for next quarter.',
@@ -98,8 +98,8 @@ export const TICKETS: Ticket[] = [
   {
     id: 'TK-2026-009',
     userId: 'EMP0104',
-    category: 'General Inquiry',
-    priority: 'Urgent',
+    category: 'GENERAL',
+    priority: 'URGENT',
     subject: 'Parking access card not working',
     description:
       'My access card stopped working at the basement gate this morning and I am unable to enter the parking.',
@@ -112,7 +112,7 @@ export const TICKETS: Ticket[] = [
         id: 'R-4',
         author: 'Priya Sharma',
         authorRole: 'HR Manager',
-        body: 'Card re-encoded by security. Tested and working — closing ticket.',
+        body: 'Card re-encoded by security. Tested and working â€” closing ticket.',
         createdAt: '2026-07-21',
       },
     ],
@@ -120,8 +120,8 @@ export const TICKETS: Ticket[] = [
   {
     id: 'TK-2026-015',
     userId: 'EMP0105',
-    category: 'General Inquiry',
-    priority: 'Low',
+    category: 'GENERAL',
+    priority: 'LOW',
     subject: 'Health insurance add-on for parents',
     description:
       'Can I add my parents to the company health insurance during this open enrollment cycle? What is the deadline?',
@@ -134,8 +134,8 @@ export const TICKETS: Ticket[] = [
   {
     id: 'TK-2026-008',
     userId: 'EMP0106',
-    category: 'IT Equipment',
-    priority: 'Medium',
+    category: 'IT_EQUIPMENT',
+    priority: 'MEDIUM',
     subject: 'Second monitor mount for remote setup',
     description:
       'Requesting an adjustable monitor arm for my home office setup. Work-from-home equipment budget covers peripherals?',
@@ -154,3 +154,4 @@ export const TICKETS: Ticket[] = [
     ],
   },
 ];
+

@@ -13,6 +13,7 @@ import {
 import { cn } from '@/lib/utils';
 import { dstr, pad } from '@/lib/portal';
 import type { WorkMode } from '@/lib/portal';
+import { fetchWithAuth } from '@/lib/api';
 import { useAttendanceStore } from '@/store/portal/useAttendanceStore';
 import { Card, CardContent } from '@/components/ui/card';
 import { FacialAttendanceModal } from './FacialAttendanceModal';
@@ -33,6 +34,7 @@ export function CheckInWidget() {
   const checkIn = useAttendanceStore((s) => s.checkIn);
   const checkOut = useAttendanceStore((s) => s.checkOut);
   const setWorkMode = useAttendanceStore((s) => s.setWorkMode);
+  const syncToday = useAttendanceStore((s) => s.syncTodayFromServer);
 
   const [now, setNow] = useState(() => new Date());
   const [facialOpen, setFacialOpen] = useState(false);
@@ -42,6 +44,27 @@ export function CheckInWidget() {
     const id = window.setInterval(() => setNow(new Date()), 1000);
     return () => window.clearInterval(id);
   }, []);
+
+  async function refreshToday() {
+    try {
+      const res = await fetchWithAuth<{
+        record: { checkIn?: string | null; checkOut?: string | null } | null;
+      }>('/attendance/today');
+      if (res.record) {
+        syncToday({
+          checkIn: res.record.checkIn ?? null,
+          checkOut: res.record.checkOut ?? null,
+        });
+      }
+    } catch {
+      // Keep the local mock state when the API is unreachable.
+    }
+  }
+
+  useEffect(() => {
+    void refreshToday();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [syncToday]);
 
   const todayStr = dstr(now);
   const todayLog = logs.find((l) => l.userId === 'EMP0042' && l.date === todayStr) ?? null;
@@ -85,6 +108,7 @@ export function CheckInWidget() {
     } else {
       checkOut();
     }
+    void refreshToday();
   }
 
   return (

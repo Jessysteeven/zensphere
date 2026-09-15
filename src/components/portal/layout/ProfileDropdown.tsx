@@ -32,7 +32,7 @@ export function ProfileDropdown() {
         onClick={() => setOpen((v) => !v)}
         className="flex items-center gap-2.5 rounded-lg p-1.5 transition-colors hover:bg-white/10"
       >
-        <Avatar name={name} color={currentUser.avatarColor} className="size-8" />
+        <Avatar name={name} color={currentUser.avatarColor} src={currentUser.avatarImage} className="size-8" />
         <span className="hidden text-left md:block">
           <span className="block text-sm font-medium leading-tight text-white">{name}</span>
           <span className="block text-xs leading-tight text-slate-400">{roleLabel}</span>
@@ -50,7 +50,7 @@ export function ProfileDropdown() {
             className="absolute right-0 top-full z-50 mt-2 w-64 origin-top-right overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl"
           >
             <div className="flex items-center gap-3 border-b border-slate-100 px-4 py-3.5">
-              <Avatar name={name} color={currentUser.avatarColor} className="size-10" />
+              <Avatar name={name} color={currentUser.avatarColor} src={currentUser.avatarImage} className="size-10" />
               <div className="min-w-0">
                 <p className="truncate text-sm font-semibold text-slate-900">{name}</p>
                 <p className="truncate text-xs text-slate-500">{currentUser.email}</p>

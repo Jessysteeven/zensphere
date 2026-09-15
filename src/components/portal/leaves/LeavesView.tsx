@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { toast } from 'sonner';
 import { Check, Palmtree, Plus, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { fullDate, shortDate } from '@/lib/portal';
+import { fullDate, shortDate, LEAVE_TYPE_LABELS } from '@/lib/portal';
 import type { LeaveType } from '@/lib/portal';
 import { PageHeader } from '@/components/portal/common/PageHeader';
 import { StatusBadge } from '@/components/portal/common/StatusBadge';
@@ -20,9 +20,9 @@ import { LEAVE_BALANCES } from '@/mockData/leaves';
 import { ApplyLeaveModal } from './ApplyLeaveModal';
 
 const TYPE_STYLES: Record<LeaveType, string> = {
-  Sick: 'bg-amber-100 text-amber-700',
-  Casual: 'bg-sky-100 text-sky-700',
-  Paid: 'bg-indigo-100 text-indigo-700',
+  SICK: 'bg-amber-100 text-amber-700',
+  CASUAL: 'bg-sky-100 text-sky-700',
+  EARNED: 'bg-indigo-100 text-indigo-700',
 };
 
 export function LeavesView() {
@@ -78,7 +78,7 @@ export function LeavesView() {
                   <span className={cn('flex size-7 items-center justify-center rounded-lg', TYPE_STYLES[balance.type])}>
                     <Palmtree className="size-4" />
                   </span>
-                  {balance.type} Leave
+                  {LEAVE_TYPE_LABELS[balance.type]} Leave
                 </p>
                 <p className="mt-1 text-xs text-slate-400">{balance.used} used of {balance.total} days</p>
               </div>
@@ -124,7 +124,7 @@ export function LeavesView() {
                       <tr key={leave.id} className="transition-colors hover:bg-slate-50">
                         <td className="px-4 py-3">
                           <span className={cn('inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium', TYPE_STYLES[leave.type])}>
-                            {leave.type}
+                            {LEAVE_TYPE_LABELS[leave.type]}
                           </span>
                         </td>
                         <td className="px-4 py-3 text-slate-700">
@@ -180,7 +180,7 @@ export function LeavesView() {
                           <tr key={leave.id} className="transition-colors hover:bg-slate-50">
                             <td className="px-4 py-3">
                               <div className="flex items-center gap-2.5">
-                                <Avatar name={requester} color={requesterUser?.avatarColor} className="size-8" />
+                                <Avatar name={requester} color={requesterUser?.avatarColor} src={requesterUser?.avatarImage} className="size-8" />
                                 <div>
                                   <p className="font-medium text-slate-800">{requester}</p>
                                   <p className="text-xs text-slate-400">{requesterUser?.department}</p>
@@ -189,7 +189,7 @@ export function LeavesView() {
                             </td>
                             <td className="px-4 py-3">
                               <span className={cn('inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium', TYPE_STYLES[leave.type])}>
-                                {leave.type}
+                                {LEAVE_TYPE_LABELS[leave.type]}
                               </span>
                             </td>
                             <td className="px-4 py-3 text-slate-700">

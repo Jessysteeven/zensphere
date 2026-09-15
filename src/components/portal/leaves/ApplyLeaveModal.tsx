@@ -23,7 +23,7 @@ import {
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { FileDropzone } from '@/components/portal/common/FileDropzone';
-import { LEAVE_TYPES } from '@/lib/portal';
+import { LEAVE_TYPES, LEAVE_TYPE_LABELS } from '@/lib/portal';
 import type { LeaveType } from '@/lib/portal';
 import { useLeaveStore } from '@/store/portal/useLeaveStore';
 
@@ -35,7 +35,7 @@ interface ApplyLeaveModalProps {
 export function ApplyLeaveModal({ open, onOpenChange }: ApplyLeaveModalProps) {
   const applyLeave = useLeaveStore((s) => s.applyLeave);
 
-  const [type, setType] = useState<LeaveType>('Casual');
+  const [type, setType] = useState<LeaveType>('CASUAL');
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
   const [reason, setReason] = useState('');
@@ -43,7 +43,7 @@ export function ApplyLeaveModal({ open, onOpenChange }: ApplyLeaveModalProps) {
   const [error, setError] = useState<string | null>(null);
 
   function reset() {
-    setType('Casual');
+    setType('CASUAL');
     setStartDate('');
     setEndDate('');
     setReason('');
@@ -62,6 +62,10 @@ export function ApplyLeaveModal({ open, onOpenChange }: ApplyLeaveModalProps) {
     }
     if (!reason.trim()) {
       setError('Please provide a reason for your leave.');
+      return;
+    }
+    if (reason.trim().length < 5) {
+      setError('Reason must be at least 5 characters.');
       return;
     }
     applyLeave({ type, startDate, endDate, reason: reason.trim() });
@@ -96,7 +100,7 @@ export function ApplyLeaveModal({ open, onOpenChange }: ApplyLeaveModalProps) {
               <SelectContent>
                 {LEAVE_TYPES.map((t) => (
                   <SelectItem key={t} value={t}>
-                    {t} Leave
+                    {LEAVE_TYPE_LABELS[t]} Leave
                   </SelectItem>
                 ))}
               </SelectContent>

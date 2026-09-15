@@ -83,9 +83,10 @@ model Profile {
   department  String
   designation String
   joiningDate DateTime @db.Date
-  phone       String?
-  region      String
+  phone          String?
+  region         String
   faceDescriptor Json?
+  avatarImage    String?
 
   @@index([department])
   @@index([region])

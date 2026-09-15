@@ -42,6 +42,10 @@ const STATUS_TONE: Record<string, Tone> = {
   Medium: 'info',
   High: 'warning',
   Urgent: 'danger',
+  LOW: 'neutral',
+  MEDIUM: 'info',
+  HIGH: 'warning',
+  URGENT: 'danger',
   // Holiday type
   Mandatory: 'primary',
   'Restricted/Optional': 'violet',
@@ -52,10 +56,11 @@ interface StatusBadgeProps {
   tone?: Tone;
   showDot?: boolean;
   className?: string;
+  label?: string;
 }
 
 /** Maps semantic statuses (Present / Approved / Open / Urgent…) to tone colors. */
-export function StatusBadge({ status, tone, showDot = true, className }: StatusBadgeProps) {
+export function StatusBadge({ status, tone, showDot = true, className, label }: StatusBadgeProps) {
   const resolvedTone = tone ?? STATUS_TONE[status] ?? 'neutral';
   return (
     <span
@@ -68,7 +73,7 @@ export function StatusBadge({ status, tone, showDot = true, className }: StatusB
       {showDot && (
         <span className={cn('size-1.5 rounded-full', DOT_CLASSES[resolvedTone])} />
       )}
-      {status}
+      {label ?? status}
     </span>
   );
 }

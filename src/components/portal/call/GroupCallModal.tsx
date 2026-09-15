@@ -75,7 +75,7 @@ export function GroupCallModal({ open, onOpenChange }: GroupCallModalProps) {
                       : 'border-slate-100 hover:bg-slate-50'
                   }`}
                 >
-                  <Avatar name={name} color={colleague.avatarColor} className="size-9" />
+                  <Avatar name={name} color={colleague.avatarColor} src={colleague.avatarImage} className="size-9" />
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-medium text-slate-800">{name}</p>
                     <p className="truncate text-xs text-slate-400">{colleague.designation}</p>
