@@ -28,8 +28,10 @@ export interface AttendanceDay {
   id: string;
   userId: string;
   date: string; // YYYY-MM-DD (local)
-  checkIn: string | null; // HH:MM
-  checkOut: string | null; // HH:MM
+  checkIn: string | null; // HH:MM (first check-in of the day)
+  checkOut: string | null; // HH:MM (most recent check-out)
+  activeSince: string | null; // HH:MM — current active segment start; null when clocked out
+  durationMinutes: number; // accumulated worked time across all segments today
   status: AttendanceStatus;
   workMode: WorkMode;
 }

@@ -18,6 +18,11 @@ function isWeekday(y: number, m: number, d: number): boolean {
   return day !== 0 && day !== 6;
 }
 
+function parseTime(hhmm: string): number {
+  const [h, m] = hhmm.split(':').map(Number);
+  return (h * 60 + m) * 60000;
+}
+
 /**
  * Builds deterministic attendance logs for a given month.
  * - Only weekdays are logged (weekends are non-working).
@@ -73,12 +78,19 @@ export function buildAttendanceForMonth(
             ? 'Remote'
             : 'Field';
 
+    const durationMinutes =
+      checkIn && checkOut
+        ? Math.max(0, Math.round((parseTime(checkOut) - parseTime(checkIn)) / 60000))
+        : 0;
+
     logs.push({
       id: `${userId}-${dateStr}`,
       userId,
       date: dateStr,
       checkIn,
       checkOut,
+      activeSince: null,
+      durationMinutes,
       status,
       workMode,
     });
@@ -89,6 +101,7 @@ export function buildAttendanceForMonth(
 
 export function hoursWorked(log: AttendanceDay): number {
   if (log.status !== 'present' && log.status !== 'half-day') return 0;
+  if (log.durationMinutes > 0) return log.durationMinutes;
   if (!log.checkIn || !log.checkOut) return 0;
   const [ih, im] = log.checkIn.split(':').map(Number);
   const [oh, om] = log.checkOut.split(':').map(Number);

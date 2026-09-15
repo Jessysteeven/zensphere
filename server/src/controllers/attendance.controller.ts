@@ -54,36 +54,38 @@ export const facialVerify = asyncHandler(async (req: Request, res: Response) => 
   });
 
   if (action === 'CHECK_IN') {
-    if (existing?.checkIn) {
+    if (existing?.activeSince) {
       throw new ApiError(409, 'You have already checked in today.');
     }
+    const checkInTime = new Date();
     const record = existing
       ? await prisma.attendance.update({
           where: { id: existing.id },
-          data: { checkIn: new Date() },
+          data: { activeSince: checkInTime },
         })
       : await prisma.attendance.create({
-          data: { userId, date, checkIn: new Date() },
+          data: { userId, date, checkIn: checkInTime, checkOut: null, activeSince: checkInTime, durationMinutes: 0 },
         });
-    ok(res, { success: true, action, timestamp: record.checkIn }, 201);
+    ok(res, { success: true, action, timestamp: record.activeSince }, 201);
   } else {
     if (!existing) {
       throw new ApiError(404, 'No check-in found for today.');
     }
-    if (existing.checkOut) {
-      throw new ApiError(409, 'You have already checked out today.');
-    }
-    if (!existing.checkIn) {
-      throw new ApiError(409, 'Cannot check out before checking in.');
+    if (!existing.activeSince) {
+      throw new ApiError(409, 'You are not currently checked in.');
     }
     const checkOutTime = new Date();
-    const durationMinutes = Math.max(
+    const segmentMinutes = Math.max(
       0,
-      Math.round((checkOutTime.getTime() - existing.checkIn.getTime()) / 60000),
+      Math.round((checkOutTime.getTime() - existing.activeSince.getTime()) / 60000),
     );
     const record = await prisma.attendance.update({
       where: { id: existing.id },
-      data: { checkOut: checkOutTime, durationMinutes },
+      data: {
+        checkOut: checkOutTime,
+        activeSince: null,
+        durationMinutes: existing.durationMinutes + segmentMinutes,
+      },
     });
     ok(res, { success: true, action, timestamp: record.checkOut });
   }
@@ -91,7 +93,8 @@ export const facialVerify = asyncHandler(async (req: Request, res: Response) => 
 
 /**
  * POST /api/attendance/check-in
- * Creates today's check-in. Duplicate check-ins are rejected.
+ * Starts (or restarts after a check-out) today's active segment.
+ * Re-check-ins are rejected only while a segment is currently active.
  */
 export const checkIn = asyncHandler(async (req: Request, res: Response) => {
   const userId = req.user!.id;
@@ -101,17 +104,18 @@ export const checkIn = asyncHandler(async (req: Request, res: Response) => {
     where: { userId_date: { userId, date } },
   });
 
-  if (existing?.checkIn) {
+  if (existing?.activeSince) {
     throw new ApiError(409, 'You have already checked in today.');
   }
 
+  const checkInTime = new Date();
   const record = existing
     ? await prisma.attendance.update({
         where: { id: existing.id },
-        data: { checkIn: new Date() },
+        data: { activeSince: checkInTime },
       })
     : await prisma.attendance.create({
-        data: { userId, date, checkIn: new Date() },
+        data: { userId, date, checkIn: checkInTime, checkOut: null, activeSince: checkInTime, durationMinutes: 0 },
       });
 
   ok(res, record, 201);
@@ -119,7 +123,8 @@ export const checkIn = asyncHandler(async (req: Request, res: Response) => {
 
 /**
  * PUT /api/attendance/check-out
- * Closes today's attendance and computes the elapsed duration.
+ * Closes the active segment, accumulating its duration into today's total.
+ * Multiple check-out cycles are allowed; only the active segment is closed.
  */
 export const checkOut = asyncHandler(async (req: Request, res: Response) => {
   const userId = req.user!.id;
@@ -132,22 +137,23 @@ export const checkOut = asyncHandler(async (req: Request, res: Response) => {
   if (!existing) {
     throw new ApiError(404, 'No check-in found for today.');
   }
-  if (existing.checkOut) {
-    throw new ApiError(409, 'You have already checked out today.');
-  }
-  if (!existing.checkIn) {
-    throw new ApiError(409, 'Cannot check out before checking in.');
+  if (!existing.activeSince) {
+    throw new ApiError(409, 'You are not currently checked in.');
   }
 
   const checkOutTime = new Date();
-  const durationMinutes = Math.max(
+  const segmentMinutes = Math.max(
     0,
-    Math.round((checkOutTime.getTime() - existing.checkIn.getTime()) / 60000),
+    Math.round((checkOutTime.getTime() - existing.activeSince.getTime()) / 60000),
   );
 
   const record = await prisma.attendance.update({
     where: { id: existing.id },
-    data: { checkOut: checkOutTime, durationMinutes },
+    data: {
+      checkOut: checkOutTime,
+      activeSince: null,
+      durationMinutes: existing.durationMinutes + segmentMinutes,
+    },
   });
 
   ok(res, record);

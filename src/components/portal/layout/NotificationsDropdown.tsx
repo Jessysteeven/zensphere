@@ -49,9 +49,11 @@ function buildNotifications(
       id: 'att-1',
       icon: CalendarCheck,
       iconClass: 'bg-emerald-100 text-emerald-600',
-      title: todayLog.checkOut
-        ? `Checked out at ${todayLog.checkOut}`
-        : `Checked in at ${todayLog.checkIn ?? '—'}`,
+      title: todayLog.activeSince
+        ? `Checked in at ${todayLog.activeSince}`
+        : todayLog.checkOut
+          ? `Checked out at ${todayLog.checkOut}`
+          : `Checked in at ${todayLog.checkIn ?? '—'}`,
       meta: 'Today',
       href: '/attendance',
     });

@@ -48,12 +48,19 @@ export function CheckInWidget() {
   async function refreshToday() {
     try {
       const res = await fetchWithAuth<{
-        record: { checkIn?: string | null; checkOut?: string | null } | null;
+        record: {
+          checkIn?: string | null;
+          checkOut?: string | null;
+          activeSince?: string | null;
+          durationMinutes?: number | null;
+        } | null;
       }>('/attendance/today');
       if (res.record) {
         syncToday({
           checkIn: res.record.checkIn ?? null,
           checkOut: res.record.checkOut ?? null,
+          activeSince: res.record.activeSince ?? null,
+          durationMinutes: res.record.durationMinutes ?? 0,
         });
       }
     } catch {
@@ -69,37 +76,35 @@ export function CheckInWidget() {
   const todayStr = dstr(now);
   const todayLog = logs.find((l) => l.userId === 'EMP0042' && l.date === todayStr) ?? null;
 
-  const checkedIn = Boolean(todayLog?.checkIn);
-  const checkedOut = Boolean(todayLog?.checkOut);
+  const active = Boolean(todayLog?.activeSince);
+  const everCheckedIn = Boolean(todayLog?.checkIn);
+  const workedBaseSeconds = (todayLog?.durationMinutes ?? 0) * 60;
 
   const elapsed = useMemo(() => {
-    if (!checkedIn || checkedOut || !todayLog?.checkIn) return null;
-    const [h, m] = todayLog.checkIn.split(':').map(Number);
-    const nowSeconds = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
-    const startSeconds = h * 3600 + m * 60;
-    const totalSeconds = Math.max(0, nowSeconds - startSeconds);
+    if (!everCheckedIn) return null;
+    let totalSeconds = workedBaseSeconds;
+    if (active && todayLog?.activeSince) {
+      const [h, m] = todayLog.activeSince.split(':').map(Number);
+      const activeSeconds = h * 3600 + m * 60;
+      totalSeconds += Math.max(0, now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds() - activeSeconds);
+    }
     const hours = Math.floor(totalSeconds / 3600);
     const minutes = Math.floor((totalSeconds % 3600) / 60);
     const seconds = totalSeconds % 60;
     return `${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
-  }, [checkedIn, checkedOut, todayLog, now]);
+  }, [everCheckedIn, active, workedBaseSeconds, todayLog?.activeSince, now]);
 
   const { hms, period } = formatClock(now);
 
-  const statusInfo: { icon: LucideIcon; label: string; tone: string } = checkedOut
-    ? { icon: LogOut, label: `Checked out at ${todayLog?.checkOut ?? ''}`, tone: 'text-slate-600 bg-slate-100' }
-    : checkedIn
-      ? { icon: LogIn, label: `Checked in at ${todayLog?.checkIn ?? ''}`, tone: 'text-emerald-700 bg-emerald-50' }
+  const statusInfo: { icon: LucideIcon; label: string; tone: string } = active
+    ? { icon: LogIn, label: `Checked in at ${todayLog?.activeSince ?? ''}`, tone: 'text-emerald-700 bg-emerald-50' }
+    : todayLog?.checkOut
+      ? { icon: LogOut, label: `Checked out at ${todayLog.checkOut}`, tone: 'text-slate-600 bg-slate-100' }
       : { icon: DoorOpen, label: 'Not checked in yet', tone: 'text-amber-700 bg-amber-50' };
 
   function handlePrimary() {
-    if (!checkedIn) {
-      setFacialAction('CHECK_IN');
-      setFacialOpen(true);
-    } else if (!checkedOut) {
-      setFacialAction('CHECK_OUT');
-      setFacialOpen(true);
-    }
+    setFacialAction(active ? 'CHECK_OUT' : 'CHECK_IN');
+    setFacialOpen(true);
   }
 
   function handleFacialSuccess() {
@@ -137,7 +142,7 @@ export function CheckInWidget() {
 
         {/* Elapsed */}
         <div className="mt-5 rounded-xl border border-slate-100 bg-slate-50 px-4 py-3 text-center">
-          <p className="text-[11px] font-medium uppercase tracking-wider text-slate-400">Shift elapsed</p>
+          <p className="text-[11px] font-medium uppercase tracking-wider text-slate-400">Worked today</p>
           <p className="mt-0.5 font-mono text-lg font-semibold tabular-nums text-slate-800">
             {elapsed ?? '--:--:--'}
           </p>
@@ -154,7 +159,7 @@ export function CheckInWidget() {
                 key={mode}
                 type="button"
                 onClick={() => {
-                  if (!checkedIn) {
+                  if (!everCheckedIn) {
                     toast.info('Check in first to set your work mode.');
                     return;
                   }
@@ -176,27 +181,18 @@ export function CheckInWidget() {
         <button
           type="button"
           onClick={handlePrimary}
-          disabled={checkedOut}
           className={cn(
-            'mt-5 flex h-11 w-full items-center justify-center gap-2 rounded-xl text-sm font-semibold text-white shadow-sm transition-all disabled:cursor-not-allowed disabled:opacity-60',
-            !checkedIn
-              ? 'bg-emerald-600 hover:bg-emerald-700'
-              : checkedOut
-                ? 'bg-slate-300'
-                : 'bg-rose-600 hover:bg-rose-700',
+            'mt-5 flex h-11 w-full items-center justify-center gap-2 rounded-xl text-sm font-semibold text-white shadow-sm transition-all',
+            active ? 'bg-rose-600 hover:bg-rose-700' : 'bg-emerald-600 hover:bg-emerald-700',
           )}
         >
-          {!checkedIn ? (
+          {active ? (
             <>
-              <LogIn className="size-4" /> Check In
-            </>
-          ) : checkedOut ? (
-            <>
-              <LogOut className="size-4" /> Checked Out
+              <LogOut className="size-4" /> Check Out
             </>
           ) : (
             <>
-              <LogOut className="size-4" /> Check Out
+              <LogIn className="size-4" /> Check In
             </>
           )}
         </button>

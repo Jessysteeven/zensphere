@@ -117,14 +117,14 @@ async function seed() {
 
   // --- Attendance logs for the last 5 workdays + today (employee) ---
   const today = startOfToday();
-  const logs: Array<{ date: Date; checkIn?: Date; checkOut?: Date }> = [];
+  const logs: Array<{ date: Date; checkIn?: Date; checkOut?: Date; activeSince?: Date }> = [];
   for (let i = 5; i >= 1; i -= 1) {
     const d = addDays(today, -i);
     const dow = d.getDay();
     if (dow === 0 || dow === 6) continue;
     logs.push({ date: d, checkIn: at(d, 9, 2 + i), checkOut: at(d, 18, 10) });
   }
-  logs.push({ date: today, checkIn: at(today, 9, 5) });
+  logs.push({ date: today, checkIn: at(today, 9, 5), activeSince: at(today, 9, 5) });
 
   for (const log of logs) {
     const durationMinutes =
@@ -139,6 +139,7 @@ async function seed() {
         date: log.date,
         checkIn: log.checkIn,
         checkOut: log.checkOut,
+        activeSince: log.activeSince ?? null,
         durationMinutes,
       },
     });

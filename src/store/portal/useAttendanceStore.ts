@@ -17,9 +17,21 @@ function toHHMM(value: Date | string): string {
   return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
+function timeToSeconds(hhmm: string): number {
+  const [h, m] = hhmm.split(':').map(Number);
+  return h * 3600 + m * 60;
+}
+
+function nowSeconds(): number {
+  const d = new Date();
+  return d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds();
+}
+
 export interface ServerTodayRecord {
   checkIn: string | Date | null;
   checkOut: string | Date | null;
+  activeSince: string | Date | null;
+  durationMinutes?: number | null;
 }
 
 export interface RegularizationInput {
@@ -72,8 +84,10 @@ export const useAttendanceStore = create<AttendanceStore>()((set, get) => {
         id: `${state.userId}-${today}`,
         userId: state.userId,
         date: today,
-        checkIn: nowTime(),
-        checkOut: null,
+        checkIn: existing?.checkIn ?? nowTime(),
+        checkOut: existing?.checkOut ?? null,
+        activeSince: nowTime(),
+        durationMinutes: existing?.durationMinutes ?? 0,
         status: 'present',
         workMode: existing?.workMode ?? workMode,
       };
@@ -88,8 +102,17 @@ export const useAttendanceStore = create<AttendanceStore>()((set, get) => {
     checkOut: () => {
       const state = get();
       const existing = todayLog(state.logs, state.userId);
-      if (!existing) return null;
-      const updated: AttendanceDay = { ...existing, checkOut: nowTime() };
+      if (!existing?.activeSince) return null;
+      const segmentMinutes = Math.max(
+        0,
+        Math.round((nowSeconds() - timeToSeconds(existing.activeSince)) / 60),
+      );
+      const updated: AttendanceDay = {
+        ...existing,
+        checkOut: nowTime(),
+        activeSince: null,
+        durationMinutes: existing.durationMinutes + segmentMinutes,
+      };
       set((s) => ({
         logs: s.logs.map((l) =>
           l.date === updated.date && l.userId === s.userId ? updated : l,
@@ -115,15 +138,16 @@ export const useAttendanceStore = create<AttendanceStore>()((set, get) => {
       const state = get();
       const today = dstr(new Date());
       const existing = todayLog(state.logs, state.userId);
-      const checkIn = record.checkIn ? toHHMM(record.checkIn) : (existing?.checkIn ?? null);
-      const checkOut = record.checkOut ? toHHMM(record.checkOut) : (existing?.checkOut ?? null);
+      const checkIn = record.checkIn ? toHHMM(record.checkIn) : null;
       const updated: AttendanceDay = {
         id: `${state.userId}-${today}`,
         userId: state.userId,
         date: today,
         checkIn,
-        checkOut,
-        status: checkIn ? 'present' : 'absent',
+        checkOut: record.checkOut ? toHHMM(record.checkOut) : null,
+        activeSince: record.activeSince ? toHHMM(record.activeSince) : null,
+        durationMinutes: record.durationMinutes ?? 0,
+        status: checkIn ? 'present' : (existing?.status ?? 'absent'),
         workMode: existing?.workMode ?? 'Office',
       };
       set((s) => ({

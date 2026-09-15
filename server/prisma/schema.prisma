@@ -99,6 +99,7 @@ model Attendance {
   date            DateTime  @db.Date
   checkIn         DateTime?
   checkOut        DateTime?
+  activeSince     DateTime?
   durationMinutes Int       @default(0)
 
   @@unique([userId, date])
