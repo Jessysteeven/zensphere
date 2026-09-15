@@ -52,6 +52,7 @@ export function CheckInWidget() {
           checkIn?: string | null;
           checkOut?: string | null;
           activeSince?: string | null;
+          workedSeconds?: number | null;
           durationMinutes?: number | null;
         } | null;
       }>('/attendance/today');
@@ -60,6 +61,7 @@ export function CheckInWidget() {
           checkIn: res.record.checkIn ?? null,
           checkOut: res.record.checkOut ?? null,
           activeSince: res.record.activeSince ?? null,
+          workedSeconds: res.record.workedSeconds ?? 0,
           durationMinutes: res.record.durationMinutes ?? 0,
         });
       }
@@ -78,21 +80,22 @@ export function CheckInWidget() {
 
   const active = Boolean(todayLog?.activeSince);
   const everCheckedIn = Boolean(todayLog?.checkIn);
-  const workedBaseSeconds = (todayLog?.durationMinutes ?? 0) * 60;
+  const workedBaseSeconds = todayLog?.workedSeconds ?? 0;
 
   const elapsed = useMemo(() => {
     if (!everCheckedIn) return null;
     let totalSeconds = workedBaseSeconds;
-    if (active && todayLog?.activeSince) {
-      const [h, m] = todayLog.activeSince.split(':').map(Number);
-      const activeSeconds = h * 3600 + m * 60;
-      totalSeconds += Math.max(0, now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds() - activeSeconds);
+    if (active && todayLog?.activeSinceSeconds != null) {
+      totalSeconds += Math.max(
+        0,
+        now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds() - todayLog.activeSinceSeconds,
+      );
     }
     const hours = Math.floor(totalSeconds / 3600);
     const minutes = Math.floor((totalSeconds % 3600) / 60);
     const seconds = totalSeconds % 60;
     return `${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
-  }, [everCheckedIn, active, workedBaseSeconds, todayLog?.activeSince, now]);
+  }, [everCheckedIn, active, workedBaseSeconds, todayLog?.activeSinceSeconds, now]);
 
   const { hms, period } = formatClock(now);
 

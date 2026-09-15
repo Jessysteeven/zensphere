@@ -31,7 +31,9 @@ export interface AttendanceDay {
   checkIn: string | null; // HH:MM (first check-in of the day)
   checkOut: string | null; // HH:MM (most recent check-out)
   activeSince: string | null; // HH:MM — current active segment start; null when clocked out
-  durationMinutes: number; // accumulated worked time across all segments today
+  activeSinceSeconds: number | null; // exact seconds-of-day of the active segment start
+  workedSeconds: number; // exact accumulated worked seconds across all segments today
+  durationMinutes: number; // minute-rounded worked time (reports)
   status: AttendanceStatus;
   workMode: WorkMode;
 }

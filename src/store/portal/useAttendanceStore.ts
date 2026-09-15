@@ -27,10 +27,16 @@ function nowSeconds(): number {
   return d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds();
 }
 
+function toSecondsOfDay(value: Date | string): number {
+  const d = value instanceof Date ? value : new Date(value);
+  return d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds();
+}
+
 export interface ServerTodayRecord {
   checkIn: string | Date | null;
   checkOut: string | Date | null;
   activeSince: string | Date | null;
+  workedSeconds?: number | null;
   durationMinutes?: number | null;
 }
 
@@ -87,6 +93,8 @@ export const useAttendanceStore = create<AttendanceStore>()((set, get) => {
         checkIn: existing?.checkIn ?? nowTime(),
         checkOut: existing?.checkOut ?? null,
         activeSince: nowTime(),
+        activeSinceSeconds: nowSeconds(),
+        workedSeconds: existing?.workedSeconds ?? 0,
         durationMinutes: existing?.durationMinutes ?? 0,
         status: 'present',
         workMode: existing?.workMode ?? workMode,
@@ -103,15 +111,16 @@ export const useAttendanceStore = create<AttendanceStore>()((set, get) => {
       const state = get();
       const existing = todayLog(state.logs, state.userId);
       if (!existing?.activeSince) return null;
-      const segmentMinutes = Math.max(
-        0,
-        Math.round((nowSeconds() - timeToSeconds(existing.activeSince)) / 60),
-      );
+      const activeStartSeconds = existing.activeSinceSeconds ?? timeToSeconds(existing.activeSince);
+      const segmentSeconds = Math.max(0, nowSeconds() - activeStartSeconds);
+      const workedSeconds = existing.workedSeconds + segmentSeconds;
       const updated: AttendanceDay = {
         ...existing,
         checkOut: nowTime(),
         activeSince: null,
-        durationMinutes: existing.durationMinutes + segmentMinutes,
+        activeSinceSeconds: null,
+        workedSeconds,
+        durationMinutes: Math.round(workedSeconds / 60),
       };
       set((s) => ({
         logs: s.logs.map((l) =>
@@ -139,6 +148,7 @@ export const useAttendanceStore = create<AttendanceStore>()((set, get) => {
       const today = dstr(new Date());
       const existing = todayLog(state.logs, state.userId);
       const checkIn = record.checkIn ? toHHMM(record.checkIn) : null;
+      const workedSeconds = record.workedSeconds ?? 0;
       const updated: AttendanceDay = {
         id: `${state.userId}-${today}`,
         userId: state.userId,
@@ -146,7 +156,9 @@ export const useAttendanceStore = create<AttendanceStore>()((set, get) => {
         checkIn,
         checkOut: record.checkOut ? toHHMM(record.checkOut) : null,
         activeSince: record.activeSince ? toHHMM(record.activeSince) : null,
-        durationMinutes: record.durationMinutes ?? 0,
+        activeSinceSeconds: record.activeSince ? toSecondsOfDay(record.activeSince) : null,
+        workedSeconds,
+        durationMinutes: record.durationMinutes ?? Math.round(workedSeconds / 60),
         status: checkIn ? 'present' : (existing?.status ?? 'absent'),
         workMode: existing?.workMode ?? 'Office',
       };

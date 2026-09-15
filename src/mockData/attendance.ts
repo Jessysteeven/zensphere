@@ -78,10 +78,9 @@ export function buildAttendanceForMonth(
             ? 'Remote'
             : 'Field';
 
-    const durationMinutes =
-      checkIn && checkOut
-        ? Math.max(0, Math.round((parseTime(checkOut) - parseTime(checkIn)) / 60000))
-        : 0;
+    const workedSeconds =
+      checkIn && checkOut ? Math.round((parseTime(checkOut) - parseTime(checkIn)) / 1000) : 0;
+    const durationMinutes = Math.round(workedSeconds / 60);
 
     logs.push({
       id: `${userId}-${dateStr}`,
@@ -90,6 +89,8 @@ export function buildAttendanceForMonth(
       checkIn,
       checkOut,
       activeSince: null,
+      activeSinceSeconds: null,
+      workedSeconds,
       durationMinutes,
       status,
       workMode,

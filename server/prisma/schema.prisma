@@ -100,6 +100,7 @@ model Attendance {
   checkIn         DateTime?
   checkOut        DateTime?
   activeSince     DateTime?
+  workedSeconds   Int       @default(0)
   durationMinutes Int       @default(0)
 
   @@unique([userId, date])

@@ -127,10 +127,11 @@ async function seed() {
   logs.push({ date: today, checkIn: at(today, 9, 5), activeSince: at(today, 9, 5) });
 
   for (const log of logs) {
-    const durationMinutes =
+    const workedSeconds =
       log.checkIn && log.checkOut
-        ? Math.round((log.checkOut.getTime() - log.checkIn.getTime()) / 60000)
+        ? Math.round((log.checkOut.getTime() - log.checkIn.getTime()) / 1000)
         : 0;
+    const durationMinutes = Math.round(workedSeconds / 60);
     await prisma.attendance.upsert({
       where: { userId_date: { userId: employeeId, date: log.date } },
       update: {},
@@ -140,6 +141,7 @@ async function seed() {
         checkIn: log.checkIn,
         checkOut: log.checkOut,
         activeSince: log.activeSince ?? null,
+        workedSeconds,
         durationMinutes,
       },
     });

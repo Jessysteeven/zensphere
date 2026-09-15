@@ -64,7 +64,7 @@ export const facialVerify = asyncHandler(async (req: Request, res: Response) => 
           data: { activeSince: checkInTime },
         })
       : await prisma.attendance.create({
-          data: { userId, date, checkIn: checkInTime, checkOut: null, activeSince: checkInTime, durationMinutes: 0 },
+          data: { userId, date, checkIn: checkInTime, checkOut: null, activeSince: checkInTime, workedSeconds: 0, durationMinutes: 0 },
         });
     ok(res, { success: true, action, timestamp: record.activeSince }, 201);
   } else {
@@ -75,16 +75,18 @@ export const facialVerify = asyncHandler(async (req: Request, res: Response) => 
       throw new ApiError(409, 'You are not currently checked in.');
     }
     const checkOutTime = new Date();
-    const segmentMinutes = Math.max(
+    const segmentSeconds = Math.max(
       0,
-      Math.round((checkOutTime.getTime() - existing.activeSince.getTime()) / 60000),
+      Math.round((checkOutTime.getTime() - existing.activeSince.getTime()) / 1000),
     );
+    const workedSeconds = existing.workedSeconds + segmentSeconds;
     const record = await prisma.attendance.update({
       where: { id: existing.id },
       data: {
         checkOut: checkOutTime,
         activeSince: null,
-        durationMinutes: existing.durationMinutes + segmentMinutes,
+        workedSeconds,
+        durationMinutes: Math.round(workedSeconds / 60),
       },
     });
     ok(res, { success: true, action, timestamp: record.checkOut });
@@ -115,7 +117,7 @@ export const checkIn = asyncHandler(async (req: Request, res: Response) => {
         data: { activeSince: checkInTime },
       })
     : await prisma.attendance.create({
-        data: { userId, date, checkIn: checkInTime, checkOut: null, activeSince: checkInTime, durationMinutes: 0 },
+        data: { userId, date, checkIn: checkInTime, checkOut: null, activeSince: checkInTime, workedSeconds: 0, durationMinutes: 0 },
       });
 
   ok(res, record, 201);
@@ -142,17 +144,19 @@ export const checkOut = asyncHandler(async (req: Request, res: Response) => {
   }
 
   const checkOutTime = new Date();
-  const segmentMinutes = Math.max(
+  const segmentSeconds = Math.max(
     0,
-    Math.round((checkOutTime.getTime() - existing.activeSince.getTime()) / 60000),
+    Math.round((checkOutTime.getTime() - existing.activeSince.getTime()) / 1000),
   );
+  const workedSeconds = existing.workedSeconds + segmentSeconds;
 
   const record = await prisma.attendance.update({
     where: { id: existing.id },
     data: {
       checkOut: checkOutTime,
       activeSince: null,
-      durationMinutes: existing.durationMinutes + segmentMinutes,
+      workedSeconds,
+      durationMinutes: Math.round(workedSeconds / 60),
     },
   });
 
