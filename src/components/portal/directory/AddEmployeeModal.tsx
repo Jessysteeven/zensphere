@@ -250,7 +250,9 @@ export function AddEmployeeModal({ open, onOpenChange }: AddEmployeeModalProps) 
               maxLength={20}
               placeholder="+91 98765 43210"
               value={phone}
-              onChange={(e) => setPhone(e.target.value)}
+              onChange={(e) =>
+                setPhone(e.target.value.replace(/[^0-9+\s()-]/g, ''))
+              }
             />
           </div>
           <div className="sm:col-span-2">
