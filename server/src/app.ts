@@ -3,7 +3,6 @@ import cors from 'cors';
 import helmet from 'helmet';
 import { env } from './config/env';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler';
-import { startOfToday } from './utils/dates';
 import routes from './routes';
 
 export function createApp() {
@@ -41,10 +40,6 @@ export function createApp() {
         status: 'ok',
         uptime: process.uptime(),
         env: env.nodeEnv,
-        build: 'att-ist-fix-b01fd41',
-        serverNowIso: new Date().toISOString(),
-        serverTz: Intl.DateTimeFormat().resolvedOptions().timeZone,
-        todayKeyIso: startOfToday().toISOString(),
       },
     });
   });
