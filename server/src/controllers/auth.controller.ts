@@ -104,6 +104,35 @@ export const login = asyncHandler(async (req: Request, res: Response) => {
 });
 
 /**
+ * POST /api/auth/demo-login
+ * One-click demo access for portfolio/showcase visitors. Issues a JWT for a
+ * seeded demo account of the requested role without a password.
+ */
+const DEMO_ACCOUNTS: Record<'hr' | 'employee', string> = {
+  hr: 'hr@company.com',
+  employee: 'employee@company.com',
+};
+
+export const demoLogin = asyncHandler(async (req: Request, res: Response) => {
+  const role = (req.body?.role ?? 'hr') as 'hr' | 'employee';
+  const email = DEMO_ACCOUNTS[role];
+  if (!email) {
+    throw new ApiError(400, 'Unknown demo role.');
+  }
+
+  const user = await prisma.user.findUnique({
+    where: { email },
+    include: { profile: true },
+  });
+  if (!user) {
+    throw new ApiError(404, 'Demo account is not provisioned yet. Please contact the owner.');
+  }
+
+  const token = signToken({ sub: user.id, role: user.role });
+  ok(res, { token, user: serializeUser(user) });
+});
+
+/**
  * GET /api/auth/me
  * Returns the authenticated user's profile and role.
  */

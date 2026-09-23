@@ -61,6 +61,11 @@ describe('ZenSphere API smoke tests', () => {
     expect(json.success).toBe(false);
   });
 
+  it('rejects an unknown demo role with a 400 before hitting the database', async () => {
+    const { status } = await post('/api/auth/demo-login', { role: 'superadmin' });
+    expect(status).toBe(400);
+  });
+
   it('returns 401 for API requests without a bearer token', async () => {
     const res = await fetch(`${base}/api/auth/me`);
     expect(res.status).toBe(401);

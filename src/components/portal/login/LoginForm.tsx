@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
-import { Eye, EyeOff, Fingerprint, Loader2, LockKeyhole, Mail, MessageCircle, ShieldCheck } from 'lucide-react';
+import { Briefcase, Eye, EyeOff, Fingerprint, Loader2, LockKeyhole, Mail, MessageCircle, ShieldCheck, Sparkles, UserRound } from 'lucide-react';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { PortalLogo } from '@/components/portal/common/PortalLogo';
@@ -25,6 +25,7 @@ const FEATURES = [
 export function LoginForm() {
   const router = useRouter();
   const login = useAuthStore((s) => s.login);
+  const loginDemo = useAuthStore((s) => s.loginDemo);
   const ready = useAuthReady();
 
   const [email, setEmail] = useState('');
@@ -34,6 +35,9 @@ export function LoginForm() {
   const [errors, setErrors] = useState<FieldErrors>({});
   const [serverError, setServerError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+
+  const [demoRole, setDemoRole] = useState<'hr' | 'employee' | null>(null);
+  const [demoError, setDemoError] = useState<string | null>(null);
 
   const alreadyAuthed = useAuthStore((s) => s.currentUser);
   useEffect(() => {
@@ -72,6 +76,21 @@ export function LoginForm() {
     }
     const user = useAuthStore.getState().currentUser;
     toast.success(`Welcome back, ${user?.firstName ?? 'there'}!`);
+    router.replace('/dashboard');
+  }
+
+  async function handleDemo(role: 'hr' | 'employee') {
+    if (demoRole) return;
+    setDemoRole(role);
+    setDemoError(null);
+    const result = await loginDemo(role);
+    if (!result.ok) {
+      setDemoError(result.error ?? 'Unable to enter the demo workspace.');
+      setDemoRole(null);
+      return;
+    }
+    const user = useAuthStore.getState().currentUser;
+    toast.success(`Welcome to the demo, ${user?.firstName ?? 'there'}!`);
     router.replace('/dashboard');
   }
 
@@ -260,6 +279,62 @@ export function LoginForm() {
                 Secured sign-in · ZenSphere
               </p>
             </div>
+          </div>
+
+          {/* Demo access */}
+          <div className="mt-6 flex items-center gap-3 text-xs font-medium uppercase tracking-widest text-slate-400">
+            <span className="h-px flex-1 bg-slate-200" />
+            Or
+            <span className="h-px flex-1 bg-slate-200" />
+          </div>
+          <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <div className="flex items-center gap-2">
+              <Sparkles className="size-4 text-indigo-500" />
+              <h3 className="text-sm font-semibold text-slate-900">Exploring ZenSphere?</h3>
+            </div>
+            <p className="mt-1 text-xs text-slate-500">
+              Jump straight in with a sample workspace — no sign-up or password needed.
+            </p>
+            <div className="mt-4 grid gap-2 sm:grid-cols-2">
+              <button
+                type="button"
+                onClick={() => handleDemo('hr')}
+                disabled={demoRole !== null}
+                className={cn(
+                  'flex h-11 items-center justify-center gap-2 rounded-xl text-sm font-semibold text-white shadow-sm transition-colors disabled:cursor-not-allowed disabled:opacity-70',
+                  'bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700',
+                )}
+              >
+                {demoRole === 'hr' ? (
+                  <Loader2 className="size-4 animate-spin" />
+                ) : (
+                  <Briefcase className="size-4" />
+                )}
+                HR Manager view
+              </button>
+              <button
+                type="button"
+                onClick={() => handleDemo('employee')}
+                disabled={demoRole !== null}
+                className={cn(
+                  'flex h-11 items-center justify-center gap-2 rounded-xl text-sm font-semibold text-white shadow-sm transition-colors disabled:cursor-not-allowed disabled:opacity-70',
+                  'bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700',
+                )}
+              >
+                {demoRole === 'employee' ? (
+                  <Loader2 className="size-4 animate-spin" />
+                ) : (
+                  <UserRound className="size-4" />
+                )}
+                Employee view
+              </button>
+            </div>
+            {demoError && (
+              <p className="mt-3 text-xs text-rose-600">{demoError}</p>
+            )}
+            <p className="mt-3 text-center text-[11px] text-slate-400">
+              Demo workspace — sample data may reset at any time.
+            </p>
           </div>
         </motion.div>
       </div>

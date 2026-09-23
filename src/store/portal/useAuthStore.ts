@@ -53,6 +53,7 @@ interface AuthStore {
   hydrated: boolean;
   markHydrated: () => void;
   login: (email: string, password: string) => Promise<{ ok: boolean; error?: string }>;
+  loginDemo: (role: 'hr' | 'employee') => Promise<{ ok: boolean; error?: string }>;
   loginAs: (email: string) => void;
   logout: () => void;
   addUser: (employee: Employee) => void;
@@ -92,6 +93,26 @@ export const useAuthStore = create<AuthStore>()(
           return { ok: true };
         } catch (err) {
           const message = err instanceof Error ? err.message : 'Unable to sign in.';
+          return { ok: false, error: message };
+        }
+      },
+
+      loginDemo: async (role) => {
+        try {
+          const { token, user } = await fetchWithAuth<{ token: string; user: BackendUser }>(
+            '/auth/demo-login',
+            {
+              method: 'POST',
+              body: JSON.stringify({ role }),
+            },
+          );
+          if (typeof window !== 'undefined') {
+            localStorage.setItem('token', token);
+          }
+          set({ currentUser: toEmployee(user), token });
+          return { ok: true };
+        } catch (err) {
+          const message = err instanceof Error ? err.message : 'Unable to enter the demo workspace.';
           return { ok: false, error: message };
         }
       },

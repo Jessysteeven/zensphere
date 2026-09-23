@@ -18,3 +18,21 @@ export const loginLimiter = rateLimit({
     },
   },
 });
+
+/**
+ * Lighter limiter for the public contactless demo-login endpoint so it
+ * cannot be spammed without consuming the regular login budget.
+ */
+export const demoLoginLimiter = rateLimit({
+  windowMs: 10 * 60 * 1000,
+  limit: 10,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  message: {
+    success: false,
+    error: {
+      code: 'RATE_LIMITED',
+      message: 'Too many demo logins. Please try again in a few minutes.',
+    },
+  },
+});
