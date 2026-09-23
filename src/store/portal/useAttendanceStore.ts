@@ -143,10 +143,33 @@ export const useAttendanceStore = create<AttendanceStore>()((set, get) => {
     },
 
     syncTodayFromServer: (record) => {
-      if (!record) return;
       const state = get();
       const today = dstr(new Date());
       const existing = todayLog(state.logs, state.userId);
+
+      if (!record) {
+        // No record for today => the previous day's active segment must not
+        // carry over. Reset today's entry so the widget shows a fresh Check In.
+        if (!existing) return;
+        const cleared: AttendanceDay = {
+          ...existing,
+          date: today,
+          checkIn: null,
+          checkOut: null,
+          activeSince: null,
+          activeSinceSeconds: null,
+          workedSeconds: 0,
+          durationMinutes: 0,
+          status: 'absent',
+        };
+        set((s) => ({
+          logs: s.logs.map((l) =>
+            l.date === today && l.userId === s.userId ? cleared : l,
+          ),
+        }));
+        return;
+      }
+
       const checkIn = record.checkIn ? toHHMM(record.checkIn) : null;
       const workedSeconds = record.workedSeconds ?? 0;
       const updated: AttendanceDay = {

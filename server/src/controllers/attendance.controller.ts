@@ -4,7 +4,7 @@ import { prisma } from '../lib/prisma';
 import { ApiError } from '../utils/ApiError';
 import { asyncHandler } from '../utils/asyncHandler';
 import { ok } from '../utils/respond';
-import { currentMonth, dateOnly, monthRange, startOfToday } from '../utils/dates';
+import { addDays, currentMonth, dateOnly, monthRange, startOfToday } from '../utils/dates';
 
 function euclideanDistance(a: number[], b: number[]): number {
   let sum = 0;
@@ -16,6 +16,37 @@ function euclideanDistance(a: number[], b: number[]): number {
 }
 
 const FACIAL_MATCH_THRESHOLD = 0.6;
+
+/**
+ * Closes a stale active segment left open on a previous day (e.g. the user
+ * checked in yesterday and forgot to check out). The elapsed time is capped
+ * at the end of that segment's day so the overnight gap is not counted, and
+ * the user can check in fresh today.
+ */
+async function closeStaleActiveSegments(userId: string, todayStart: Date): Promise<void> {
+  const stale = await prisma.attendance.findFirst({
+    where: { userId, activeSince: { not: null }, date: { lt: todayStart } },
+    orderBy: { date: 'desc' },
+  });
+  if (!stale?.activeSince) return;
+
+  const dayEnd = new Date(addDays(stale.date, 1).getTime() - 1);
+  const segmentSeconds = Math.max(
+    0,
+    Math.round((dayEnd.getTime() - stale.activeSince.getTime()) / 1000),
+  );
+  const workedSeconds = stale.workedSeconds + segmentSeconds;
+
+  await prisma.attendance.update({
+    where: { id: stale.id },
+    data: {
+      checkOut: dayEnd,
+      activeSince: null,
+      workedSeconds,
+      durationMinutes: Math.round(workedSeconds / 60),
+    },
+  });
+}
 
 /**
  * POST /api/attendance/facial-verify
@@ -57,6 +88,7 @@ export const facialVerify = asyncHandler(async (req: Request, res: Response) => 
     if (existing?.activeSince) {
       throw new ApiError(409, 'You have already checked in today.');
     }
+    await closeStaleActiveSegments(userId, date);
     const checkInTime = new Date();
     const record = existing
       ? await prisma.attendance.update({
@@ -109,6 +141,7 @@ export const checkIn = asyncHandler(async (req: Request, res: Response) => {
   if (existing?.activeSince) {
     throw new ApiError(409, 'You have already checked in today.');
   }
+  await closeStaleActiveSegments(userId, date);
 
   const checkInTime = new Date();
   const record = existing

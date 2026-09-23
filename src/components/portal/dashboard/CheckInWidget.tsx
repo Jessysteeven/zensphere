@@ -57,13 +57,20 @@ export function CheckInWidget() {
         } | null;
       }>('/attendance/today');
       if (res.record) {
+        const activeSince =
+          res.record.activeSince &&
+          dstr(new Date(res.record.activeSince)) === dstr(new Date())
+            ? res.record.activeSince
+            : null;
         syncToday({
           checkIn: res.record.checkIn ?? null,
           checkOut: res.record.checkOut ?? null,
-          activeSince: res.record.activeSince ?? null,
+          activeSince,
           workedSeconds: res.record.workedSeconds ?? 0,
           durationMinutes: res.record.durationMinutes ?? 0,
         });
+      } else {
+        syncToday(null);
       }
     } catch {
       // Keep the local mock state when the API is unreachable.
