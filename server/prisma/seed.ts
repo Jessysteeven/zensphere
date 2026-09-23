@@ -10,9 +10,24 @@ import bcrypt from 'bcryptjs';
 
 const prisma = new PrismaClient();
 
+// Company timezone — day keys must match the runtime's IST day boundaries.
+const IST_OFFSET_MS = 5.5 * 60 * 60 * 1000;
+
+function dayStartInTz(date: Date): Date {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'Asia/Kolkata',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(date);
+  const get = (type: string) => Number(parts.find((p) => p.type === type)?.value ?? 0);
+  return new Date(
+    Date.UTC(get('year'), get('month') - 1, get('day')) - IST_OFFSET_MS,
+  );
+}
+
 function startOfToday(): Date {
-  const now = new Date();
-  return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  return dayStartInTz(new Date());
 }
 
 function addDays(date: Date, days: number): Date {
@@ -28,7 +43,7 @@ function at(date: Date, hours: number, minutes: number): Date {
 }
 
 function dateOnly(date: Date): Date {
-  return new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  return dayStartInTz(date);
 }
 
 async function seed() {

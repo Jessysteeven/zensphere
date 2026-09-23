@@ -20,6 +20,17 @@ import { FacialAttendanceModal } from './FacialAttendanceModal';
 
 const WORK_MODES: WorkMode[] = ['Office', 'WFH', 'Remote', 'Field'];
 
+/** "YYYY-MM-DD" for a date in the company timezone (Asia/Kolkata). */
+function istDstr(date: Date): string {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Kolkata',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(date);
+  return parts;
+}
+
 function formatClock(date: Date) {
   let hours = date.getHours();
   const minutes = pad(date.getMinutes());
@@ -59,7 +70,7 @@ export function CheckInWidget() {
       if (res.record) {
         const activeSince =
           res.record.activeSince &&
-          dstr(new Date(res.record.activeSince)) === dstr(new Date())
+          istDstr(new Date(res.record.activeSince)) === istDstr(new Date())
             ? res.record.activeSince
             : null;
         syncToday({
