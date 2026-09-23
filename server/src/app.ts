@@ -36,7 +36,14 @@ export function createApp() {
   app.get('/api/health', (_req, res) => {
     res.json({
       success: true,
-      data: { status: 'ok', uptime: process.uptime(), env: env.nodeEnv },
+      data: {
+        status: 'ok',
+        uptime: process.uptime(),
+        env: env.nodeEnv,
+        build: 'att-ist-fix-b01fd41',
+        serverNowIso: new Date().toISOString(),
+        serverTz: Intl.DateTimeFormat().resolvedOptions().timeZone,
+      },
     });
   });
 
