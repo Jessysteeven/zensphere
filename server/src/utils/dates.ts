@@ -27,7 +27,7 @@ const IST_OFFSET_MS = (() => {
     get('minute'),
     get('second'),
   );
-  return asUtc - Date.now();
+  return Math.round(asUtc - Date.now());
 })();
 
 function tzDateParts(date: Date): { year: number; month: number; day: number } {
