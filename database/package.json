@@ -8,7 +8,7 @@
     "migrate": "prisma migrate dev",
     "deploy:only": "prisma migrate deploy",
     "seed": "prisma db seed",
-    "deploy": "prisma migrate deploy && prisma generate && prisma db seed",
+    "deploy": "prisma migrate deploy && prisma generate",
     "push": "prisma db push",
     "studio": "prisma studio",
     "reset": "prisma migrate reset --force"
@@ -18,6 +18,8 @@
   },
   "devDependencies": {
     "@prisma/client": "^5.22.0",
+    "bcryptjs": "^3.0.2",
+    "dotenv": "^16.4.5",
     "prisma": "^5.22.0",
     "tsx": "^4.19.2",
     "typescript": "^5.6.3"

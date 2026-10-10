@@ -5,7 +5,14 @@
  * Idempotent: safe to run repeatedly.
  */
 import 'dotenv/config';
-import { PrismaClient, Role, LeaveStatus, LeaveType, TicketPriority, TicketStatus } from '@prisma/client';
+import {
+  PrismaClient,
+  Role,
+  LeaveStatus,
+  LeaveType,
+  TicketPriority,
+  TicketStatus,
+} from '../backend/node_modules/.prisma/client';
 import bcrypt from 'bcryptjs';
 
 const prisma = new PrismaClient();
