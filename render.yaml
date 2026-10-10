@@ -15,7 +15,7 @@ services:
     name: pulsehr-api
     runtime: node
     plan: free
-    rootDir: server
+    rootDir: backend
     numInstances: 1
     autoDeploy: true
     buildCommand: npm ci --include=dev && npm run build
@@ -37,7 +37,7 @@ services:
     name: zensphere-web
     runtime: node
     plan: free
-    rootDir: .
+    rootDir: frontend
     numInstances: 1
     autoDeploy: true
     buildCommand: npm ci --include=dev && npm run models:download && npm run build

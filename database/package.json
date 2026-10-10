@@ -1,0 +1,25 @@
+{
+  "name": "zensphere-db",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ZenSphere database layer — Prisma schema, migrations, and seed for PostgreSQL",
+  "scripts": {
+    "generate": "prisma generate",
+    "migrate": "prisma migrate dev",
+    "deploy:only": "prisma migrate deploy",
+    "seed": "prisma db seed",
+    "deploy": "prisma migrate deploy && prisma generate && prisma db seed",
+    "push": "prisma db push",
+    "studio": "prisma studio",
+    "reset": "prisma migrate reset --force"
+  },
+  "prisma": {
+    "seed": "tsx seed.ts"
+  },
+  "devDependencies": {
+    "@prisma/client": "^5.22.0",
+    "prisma": "^5.22.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.6.3"
+  }
+}

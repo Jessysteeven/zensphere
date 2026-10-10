@@ -11,8 +11,8 @@
     "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
-    "test": "npm --prefix server test",
-    "test:e2e": "node e2e/pulsehr-e2e.mjs",
+    "test": "npm --prefix ../backend test",
+    "test:e2e": "node ../e2e/pulsehr-e2e.mjs",
     "models:download": "node scripts/download-models.mjs"
   },
   "dependencies": {

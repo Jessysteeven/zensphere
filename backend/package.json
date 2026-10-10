@@ -13,16 +13,13 @@
     "start": "node dist/index.js",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "db:generate": "prisma generate",
-    "db:deploy": "prisma migrate deploy && prisma db seed",
-    "db:migrate": "prisma migrate dev",
-    "db:push": "prisma db push",
-    "db:seed": "tsx prisma/seed.ts",
-    "db:studio": "prisma studio",
-    "db:reset": "prisma migrate reset --force"
-  },
-  "prisma": {
-    "seed": "tsx prisma/seed.ts"
+    "db:generate": "npm --prefix ../database run generate",
+    "db:deploy": "npm --prefix ../database ci --include=dev && npm --prefix ../database run deploy",
+    "db:migrate": "npm --prefix ../database run migrate",
+    "db:push": "npm --prefix ../database run push",
+    "db:seed": "npm --prefix ../database run seed",
+    "db:studio": "npm --prefix ../database run studio",
+    "db:reset": "npm --prefix ../database run reset"
   },
   "dependencies": {
     "@prisma/client": "^5.22.0",
