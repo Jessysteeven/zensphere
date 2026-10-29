@@ -8,7 +8,7 @@
     "migrate": "prisma migrate dev",
     "deploy:only": "prisma migrate deploy",
     "seed": "prisma db seed",
-    "deploy": "prisma migrate deploy && prisma generate",
+    "deploy": "prisma migrate deploy && prisma generate && prisma db seed",
     "push": "prisma db push",
     "studio": "prisma studio",
     "reset": "prisma migrate reset --force"
