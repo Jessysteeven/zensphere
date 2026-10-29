@@ -14,9 +14,23 @@ export function createApp() {
 
   app.use(helmet());
 
+  // CORS_ORIGIN may be a single origin or a comma-separated allowlist
+  // (e.g. "https://app.example.com,http://localhost:3200"). Resolve the
+  // request's origin against the list and echo back only that match — a
+  // combined "a,b" value in Access-Control-Allow-Origin is rejected by browsers.
+  const allowedOrigins =
+    env.corsOrigin === '*'
+      ? null
+      : env.corsOrigin.split(',').map((o) => o.trim()).filter(Boolean);
+
   app.use(
     cors({
-      origin: env.corsOrigin === '*' ? true : env.corsOrigin,
+      origin(origin, callback) {
+        if (!allowedOrigins) return callback(null, true);
+        // Same-origin / non-browser requests have no Origin header.
+        if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
+        return callback(null, false);
+      },
       credentials: true,
     }),
   );
